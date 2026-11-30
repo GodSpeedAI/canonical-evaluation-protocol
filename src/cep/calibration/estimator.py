@@ -29,12 +29,12 @@ def calibrate(data: Dataset) -> Report:
     rows = [row for row in data.observations if row.response is not None]
     n = len(rows)
     successes = sum(int(row.response or 0) for row in rows)
+    estimator = f"cep-logistic/0.1.0; scipy/{scipy.__version__}; numpy/{np.__version__}"
+    digest = hashlib.sha256(json.dumps(data.model_dump(mode="json"), sort_keys=True,
+                                      separators=(",", ":"), allow_nan=False).encode()).hexdigest()
     base = dict(
-        estimator=f"cep-logistic/0.1.0; scipy/{scipy.__version__}; numpy/{np.__version__}",
-        input_sha256=hashlib.sha256(
-            json.dumps(data.model_dump(mode="json"), sort_keys=True,
-                       separators=(",", ":"), allow_nan=False).encode()
-        ).hexdigest(),
+        estimator=estimator, input_sha256=digest,
+        report_id="calibration:" + hashlib.sha256(f"{estimator}:{digest}".encode()).hexdigest(),
         specification=s, eligible=n, excluded=len(data.observations)-n,
         exclusion_counts=dict(Counter(row.exclusion for row in data.observations
                                      if row.exclusion is not None)),
@@ -170,6 +170,14 @@ def calibrate(data: Dataset) -> Report:
     diagnostics["residual_groups"] = group_report
     diagnostics["residual_flags"] = flags
     diagnostics["saturated_predictions"] = int(np.sum((p < .01)|(p > .99)))
+    diagnostics["observed_difficulty_range"] = None
+    if s.mode == "external":
+        difficulties = -offset
+    elif s.mode in {"item", "family"}:
+        difficulties = np.asarray([fixed[_key(row, s.mode)] if _key(row, s.mode) in fixed else fit.x[columns[("difficulty", _key(row, s.mode))]] for row in rows])
+    else:
+        difficulties = np.asarray([sum(row.item_features[name]*fit.x[columns[("difficulty_feature", name)]] for name in s.item_feature_names) for row in rows])
+    diagnostics["observed_difficulty_range"] = [float(np.min(difficulties)), float(np.max(difficulties))]
     diagnostics["residual_rule"] = "exploratory |z|>3 with n>=10; not a formal adjusted significance test"
     limitations.append("Model checks are in-sample and exploratory; external predictive validity not evaluated.")
     if flags:

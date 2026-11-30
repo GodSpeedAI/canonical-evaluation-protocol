@@ -31,6 +31,7 @@ class Observation(Contract):
     cluster: Ref | None = None
     item_features: dict[str, FiniteFloat] = Field(default_factory=dict)
     context: dict[str, FiniteFloat] = Field(default_factory=dict)
+    feature_timing: Literal["pre_outcome", "planned", "post_outcome", "unknown"] = "unknown"
     external_difficulty: FiniteFloat | None = None
 
     @model_validator(mode="after")
@@ -106,6 +107,8 @@ class Dataset(Contract):
                 raise ValueError("missing item feature")
             if any(name not in row.context for name in s.context_names):
                 raise ValueError("missing contextual predictor")
+            if s.prospective and (s.item_feature_names or s.context_names or s.mode == "external") and row.feature_timing not in {"pre_outcome", "planned"}:
+                raise ValueError("prospective prediction requires pre-outcome or planned predictors")
         return self
 
 
@@ -122,6 +125,7 @@ class Report(Contract):
     profile_version: Literal["0.1.0"] = "0.1.0"
     estimator: str
     input_sha256: str
+    report_id: str
     specification: Specification
     disposition: Literal["calibrated", "qualified", "unsupported", "unsuitable", "descriptive_only"]
     eligible: int

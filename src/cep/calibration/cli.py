@@ -3,7 +3,8 @@ from pathlib import Path
 
 import typer
 
-from cep.calibration.contracts import Dataset
+from cep.calibration.contracts import Dataset, Report
+from cep.calibration.progression import compare_fixed
 
 app = typer.Typer(no_args_is_help=True, help="Empirical capability calibration (RFC-0001).")
 
@@ -25,3 +26,35 @@ def fit(input_path: Path, output: Path) -> None:
         typer.echo(str(exc), err=True)
         raise typer.Exit(2) from exc
     typer.echo(f"{report.disposition}: {output}")
+
+
+@app.command("compare-fixed")
+def compare_fixed_command(before: Path, after: Path, before_subject: str, after_subject: str,
+                          output: Path, elapsed: float | None = None, time_unit: str | None = None) -> None:
+    """Compare scores on the same explicitly fixed scale."""
+    try:
+        a = Report.model_validate_json(before.read_text(encoding="utf-8"))
+        b = Report.model_validate_json(after.read_text(encoding="utf-8"))
+        result = compare_fixed(a, b, before_subject, after_subject, elapsed=elapsed, time_unit=time_unit)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(result.model_dump_json(indent=2)+"\n", encoding="utf-8")
+    except (ValueError, OSError) as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(2) from exc
+    typer.echo(f"{result.disposition}: {output}")
+
+
+@app.command("project-benchmark")
+def project_benchmark(input_path: Path, output: Path) -> None:
+    """Project a JSON object containing a benchmark result and campaign manifest."""
+    import json
+    from cep.calibration.adapters import BenchmarkManifest, BenchmarkResult, benchmark_observation
+    try:
+        raw = json.loads(input_path.read_text(encoding="utf-8"))
+        row = benchmark_observation(BenchmarkResult.model_validate(raw["result"]),
+                                    BenchmarkManifest.model_validate(raw["manifest"]))
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(row.model_dump_json(indent=2)+"\n", encoding="utf-8")
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(2) from exc

@@ -35,7 +35,15 @@ jobs:
           fi
 
       - name: Optional calibration profile tests
-        run: uv run --extra calibration pytest tests/test_calibration.py
+        run: |
+          uv run --extra calibration pytest tests/test_calibration.py
+          uv run --extra calibration cep calibration fit examples/calibration/operations.json reports/calibration/example.json
+          uv run --extra calibration python -c "import json; r=json.load(open('reports/calibration/example.json')); assert r['disposition'] == 'qualified' and r['eligible'] == 60"
+      - name: Capture resolved Python lock
+        run: |
+          echo CEP_UV_LOCK_START
+          base64 -w 1000 uv.lock
+          echo CEP_UV_LOCK_END
 
   optional-attestation:
     runs-on: ubuntu-latest
@@ -49,3 +57,9 @@ jobs:
         run: |
           npm install --ignore-scripts
           npm test
+      - name: Capture resolved attestation lock
+        working-directory: attestation
+        run: |
+          echo CEP_NPM_LOCK_START
+          base64 -w 1000 package-lock.json
+          echo CEP_NPM_LOCK_END

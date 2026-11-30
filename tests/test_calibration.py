@@ -28,7 +28,7 @@ def dataset(mode="item", *, separated=False, confounded=False):
                     construct_ref="resolution", rubric="r1", time="2026-01-01",
                     source_refs=[f"evidence:{subject}-{i}-{repeat}"], response=y,
                     item_features={"complexity":b}, context={"intervention":x},
-                    external_difficulty=b,
+                    external_difficulty=b, feature_timing="pre_outcome",
                 ))
     spec = Specification(
         construct_ref="resolution", question="resolve cases", rubric="r1",
@@ -86,3 +86,45 @@ def test_horizon_and_semantics():
     assert row.source_kind == "benchmark_evaluation"
     with pytest.raises(ValueError, match="mismatch"):
         Dataset(specification=dataset().specification, observations=[row])
+
+
+def test_predictor_timing():
+    d = dataset("features")
+    with pytest.raises(ValueError, match="pre-outcome"):
+        Dataset(specification=d.specification, observations=[
+            d.observations[0].model_copy(update={"feature_timing":"post_outcome"})
+        ])
+
+
+def test_fixed_progression_and_unlinked_rejection():
+    from cep.calibration.progression import compare_fixed
+    d = dataset()
+    a = calibrate(d)
+    b = calibrate(Dataset(specification=d.specification.model_copy(update={"window":"later"}),
+                          observations=d.observations))
+    key = '["A","v1"]'
+    assert compare_fixed(a,b,key,key).disposition == "unsupported"
+    anchors = {json.dumps([f"i{i}","1"],separators=(",",":")):float(i) for i in range(3)}
+    fixed = d.specification.model_copy(update={"fixed_difficulties":anchors})
+    a = calibrate(Dataset(specification=fixed, observations=d.observations))
+    later = fixed.model_copy(update={"window":"later"})
+    b = calibrate(Dataset(specification=later, observations=[
+        row.model_copy(update={"opportunity":row.opportunity+"-later"}) for row in d.observations
+    ]))
+    change = compare_fixed(a,b,key,'["B","v1"]',elapsed=1,time_unit="quarter")
+    assert change.disposition == "qualified"
+    assert change.change > 0 and change.velocity == change.change
+    assert change.interval_95 is not None
+
+
+def test_exclusions_and_penalized_separation():
+    d = dataset(separated=True)
+    spec = d.specification.model_copy(update={"penalty":1.0})
+    result = calibrate(Dataset(specification=spec, observations=d.observations))
+    assert result.disposition == "qualified"
+    assert result.identification["separation"] is True
+    assert result.uncertainty_method == "unavailable"
+    row = d.observations[0].model_copy(update={"response":None,"exclusion":"unobserved"})
+    result = calibrate(Dataset(specification=spec, observations=[row]))
+    assert result.disposition == "descriptive_only"
+    assert result.exclusion_counts == {"unobserved":1}
