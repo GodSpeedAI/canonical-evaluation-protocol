@@ -19,6 +19,9 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Check dependency lock
+        run: uv lock --check
+
       - name: Validate, test, conformance, smoke
         run: |
           if command -v just >/dev/null 2>&1; then
@@ -29,4 +32,28 @@ jobs:
             uv run pytest
             uv run cep conformance anti-collapse
             uv run cep run reality-gap-corpus
+            uv run cep run authority-corpus
+            uv run cep run settlement-corpus
+            uv run cep run capability-corpus
           fi
+
+      - name: Optional calibration profile tests
+        run: |
+          uv run --locked --extra calibration pytest tests/test_calibration.py
+          uv run --locked --extra calibration cep calibration fit examples/calibration/operations.json reports/calibration/example.json
+          uv run --locked --extra calibration python -c "import json; r=json.load(open('reports/calibration/example.json')); assert r['disposition'] == 'qualified' and r['eligible'] == 60"
+          uv run --locked cep calibration predict reports/calibration/example.json examples/calibration/prediction.json reports/calibration/prediction.json
+          uv run --locked python -c "import json; r=json.load(open('reports/calibration/prediction.json')); assert r['disposition'] == 'qualified' and 0 < r['probability'] < 1"
+
+  optional-attestation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test optional BBS and Ed25519 attestation
+        working-directory: attestation
+        run: |
+          npm ci --ignore-scripts
+          npm test

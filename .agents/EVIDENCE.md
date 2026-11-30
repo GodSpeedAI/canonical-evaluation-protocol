@@ -419,3 +419,42 @@ None.
 - **Adversarial re-test**: garbage-summary 99→84/partial; mixed fabricated evidence →35/invalid; rg-ac-0001 detector emits `declared_observed_collapse`; settled-positive case now scoreable; non-collapsing fixture now fails conformance.
 - **Outcome**: Post-fix verdict PASS for `v0.1.0` initial-benchmark release. DEBT-0002…0008 resolved; OQ-0008 resolved.
 - **Status**: Complete.
+
+## EV-CAPABILITY-CALIBRATION-RFC — Empirical capability calibration proposal
+
+- **ID**: EV-CAPABILITY-CALIBRATION-RFC
+- **Date**: 2026-11-30
+- **Agent**: ChatGPT
+- **Task**: Draft an optional IRT measurement profile with recommended zero-knowledge proofs, on a separate branch.
+- **Outcome**: RFC-0001 draft and index committed on `rfc/capability-calibration`. Supports ordinary operational outcomes and benchmark data, configuration and intervention measurement, linked scales and optional selective-disclosure or predicate/computation proofs.
+- **Files changed**: `rfc/RFC-0001-capability-calibration.md`, `rfc/index.md`, `.agents/CURRENT_STATUS.md`, `.agents/EVIDENCE.md`.
+- **Validation commands / methods**: GitHub connector read-back of draft, required OKF frontmatter key presence check, resolution of all five relative RFC links against branch, JavaScript arithmetic check of Rasch examples (0.880797, 0.731059, 0.613706 logits for 80% horizon). RFC index update succeeded. Full `just all` and repository OKF validator not run; connector provides file access, not a repository execution environment.
+- **Fidelity notes**: No normative or runtime changes; preserves existing CEP semantics. Proofs recommended for sensitive external attestations, not required by the measurement profile.
+- **Remaining gaps**: Maintainer review, normative profile/schema and estimator implementation, test fixtures, optional cryptographic integration.
+- **Status**: Draft authored; not implemented or accepted.
+
+## EV-CAPABILITY-CALIBRATION-RFC-REVISION — Adversarial review corrections
+
+- **ID**: EV-CAPABILITY-CALIBRATION-RFC-REVISION
+- **Date**: 2026-11-30
+- **Agent**: ChatGPT
+- **Task**: Revise RFC-0001 to v0.2.0 on `rfc/capability-calibration` following supplied independent adversarial review and maintainer direction.
+- **Outcome**: RFC revision committed at `3ec421db120a06b8a2722fa1a9f8f9271de77f8d`; read-back blob `6268b99b76c1b258eb331af0ecadb48a0ea09b3b`.
+- **Review disposition**: F-01 §2.1; F-02 §5.1; F-03 §4.1; F-04 §3; F-05 §3.1; F-06 §5.2; F-07 §3.2; F-08 §5.3; F-09 §4.2; F-10 §5.4; F-11 §7 (accepted with maintainer-directed retention of BBS as recommended initial genuine ZKP); F-12 §§4, 8–9. Cross-cutting profile in §2; prospective feature leakage guard in §3.3; primary reference lineage in §10.
+- **Files changed**: RFC, RFC index, current status, evidence log.
+- **Validation / methods**: GitHub read-back verified version and blob, all eight repository-relative references resolved, required OKF metadata keys present, all twelve review dispositions have corresponding draft text. JS arithmetic verified sigmoid(2) = 0.880797, sigmoid(1) = 0.731059, 80% horizon at theta=2 is 0.613706, at context contribution +0.5 is 1.113706, and Fisher information at p=0.5 is 0.25. Checked selected primary reference metadata via public sources. These are targeted documentation and arithmetic checks, not a full independent statistical or cryptographic audit. Full `just all` and repository OKF validator were not executed through the connector.
+- **Fidelity**: Preserves original architectural economy and existing Capability, Affordance, evidence, authority and scoring semantics. Statistical acceptance independent from optional proof integration.
+- **Remaining gaps**: Maintainer approval, normative profile and wire schema selection, estimator implementation, fixtures and execution tests, dependency/suite selection and optional attestation integration.
+- **Status**: Revised draft; not accepted or implemented.
+
+
+## EV-CAPABILITY-CALIBRATION-IMPLEMENTATION — Executable reference slice
+
+- **Date**: 2026-11-30
+- **Agent**: ChatGPT
+- **Task**: Implement RFC-0001 v0.2.0 in a separate branch, using GitHub Actions for settlement.
+- **Outcome**: Draft PR #5 includes an optional local estimator, four difficulty modes, observation contracts and adapters, explicit unsupported/descriptive fallback, fixed-anchor comparison and scoped prediction, a synthetic operational example, and optional BBS/Ed25519 attestation.
+- **Validation evidence**: Initial CI run 46495604200 failed because the Pydantic field construct shadowed a BaseModel method. Renamed to construct_ref without weakening warnings. Run 46495774163 passed 149 existing tests (11 skipped including numerical extra), 7 calibration tests and four-family smoke/conformance. Run 46495974236 passed separate BBS/Ed25519 and statistical jobs. Run 46496333789 for commit `10d6ba826524235004275ea89f89942e0c032f32` passed 149 existing tests, 10 optional calibration tests, operational CLI example (60 eligible, qualified), and 2 attestation tests. The generated Python and npm locks were recovered from those trusted CI logs and committed; final locked CI and prediction tests are a separate verification step.
+- **Fidelity**: No changes to normative CEP ontology, existing scorer semantics, execution or authority. Numerical and crypto dependencies remain optional/separate. No full profile conformance or operational capability claim.
+- **Remaining gaps**: Real producer exports, general independent-scale linking, anchor uncertainty/drift detection, held-out model assessment, richer prediction uncertainty, conservative horizons, larger sparse data optimizations, predicate/computation proofs. Cryptographic trust/revocation and key management remain application responsibilities.
+- **Status**: Draft reference implementation; final PR review and CI required.

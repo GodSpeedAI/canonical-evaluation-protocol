@@ -14,6 +14,17 @@ timestamp: "2026-06-27T00:00:00Z"
 
 # Agent State
 
+## Capability calibration implementation handoff — 2026-11-30, ChatGPT
+
+- **Current outcome:** Validate the initial executable RFC-0001 reference implementation in draft PR #5.
+- **Last completed work:** Optional local binary logistic estimator; Pydantic contracts, explicit operational/benchmark adapters, four difficulty modes, identification and separation checks, conditional uncertainty, fixed-scale progression and scoped prediction, example data, separate BBS/Ed25519 package, lock files and CI.
+- **Current repo state:** Draft implementation on `rfc/capability-calibration`; no change to main or existing normative specs. Existing CEP Capability and authority semantics remain unchanged.
+- **Next affordable move:** Inspect final PR CI and review limitations against RFC-0001. Exercise a real producer export and add supported held-out diagnostics, independent scale linking and anchor uncertainty if required for adoption.
+- **Why:** Establishes an executable, portable mathematical measurement instrument without a new runtime or database.
+- **Validation / evidence:** See EV-CAPABILITY-CALIBRATION-IMPLEMENTATION in `.agents/EVIDENCE.md`. CI on commit `10d6ba826524235004275ea89f89942e0c032f32` passed; final lock/prediction commit requires its own CI result.
+- **Files recently modified:** `src/cep/calibration/`, `src/cep/cli.py`, `tests/test_calibration.py`, `attestation/`, `examples/calibration/`, `docs/calibration.md`, `pyproject.toml`, `uv.lock`, CI and handoff records.
+- **Cautions:** Reference slice is not a full conformance claim. Estimates are qualified; in-sample diagnostics, fixed difficulty uncertainty conditional, no general independent-scale linking or held-out assessment, no predicate/computation proofs. BBS uses a pinned draft-family suite; not W3C VC conformance. Producer mapping and truthful predictor timing remain application responsibilities.
+
 ## Last Updated
 
 2026-10-04 — Claude (GodSpeed profiles, branch `profiles/godspeed-v1`)

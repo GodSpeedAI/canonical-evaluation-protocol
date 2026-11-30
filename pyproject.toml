@@ -26,6 +26,10 @@ dev = [
 ]
 
 [project.optional-dependencies]
+calibration = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+]
 # Postgres ledger exporter (cep.exporters.ledger_postgres).
 exporters = [
     "psycopg[binary]>=3.2",
