@@ -26,10 +26,24 @@ A normalized dataset contains a specification and observations. The Python contr
 
 Modes: item (case ID and revision), family, features (numeric case attributes), or external (declared independently calibrated difficulty in logits). For fixed item anchors, use the compact JSON array string of item ID and revision as the difficulty key, e.g. `["case","1"]`; for family anchors use the family name. Without anchors the item/family estimator fixes the first sorted observed key at zero, a local identification convention, not a longitudinal link. Feature mode has no difficulty intercept; define the zero reference explicitly. Supply predictor definitions and availability in feature_basis; the producer is responsible for avoiding outcome leakage.
 
-Reports preserve scope, input digest, source references, estimates, conditional uncertainty, descriptive rates and diagnostics. Rank-deficient designs and unpenalized separation do not emit proficiency estimates. Related observations should supply cluster identities. Reports are qualified because this reference slice has in-sample diagnostics only. Fixed-difficulty uncertainty, held-out assessment, linked historical reports, conservative horizons and optional attestations are not yet implemented. The output does not establish CEP Capability, Affordance, certification or authority.
+Reports preserve scope, input digest, source references, estimates, conditional uncertainty, descriptive rates and diagnostics. Rank-deficient designs and unpenalized separation do not emit proficiency estimates. Related observations should supply cluster identities. Reports are qualified because this reference slice has in-sample diagnostics only. Fixed-difficulty uncertainty, held-out assessment, linked historical reports, conservative horizons are not yet implemented. The output does not establish CEP Capability, Affordance, certification or authority.
 
 Run the focused tests:
 
 ```sh
 uv run --extra calibration pytest tests/test_calibration.py
 ```
+
+## Optional attestations
+
+The separate Node.js 22+ reference package under `attestation/` uses Digital Bazaar's BBS signatures 3.0.0 with the BLS12-381-SHA-256 suite. It does not claim W3C Verifiable Credential or finalized cryptosuite conformance. No cryptographic dependency is installed by the Python calibration extra.
+
+```sh
+cd attestation
+npm install --ignore-scripts
+npm test
+```
+
+The issuer reviews a report and issues a credential with `issue`. The holder invokes `present` with a verifier-supplied challenge and audience; the verifier calls `verifyPresentation` with its independently trusted public key, expected issuer, challenge and audience. The derived proof omits the input commitment and private note by default. Disclosed scope, subject and other attributes may permit correlation; cryptographic proof randomization does not provide application-level anonymity. The application manages key custody, freshness, challenge uniqueness and revocation. A signed report and BBS presentation authenticate the issuer's assertion, not the estimator's execution or the truth of underlying evidence. Predicate and computation proofs are not implemented.
+
+The reference package also supports conventional exact-byte Ed25519 signatures over reports.
