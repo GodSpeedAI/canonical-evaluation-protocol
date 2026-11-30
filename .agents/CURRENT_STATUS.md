@@ -16,15 +16,14 @@ timestamp: "2026-06-27T00:00:00Z"
 
 ## Capability calibration RFC handoff — 2026-11-30, ChatGPT
 
-- **Current outcome:** Draft optional empirical capability calibration profile for CEP; review on `rfc/capability-calibration`.
-- **Last completed work:** Added `rfc/RFC-0001-capability-calibration.md` and linked it in `rfc/index.md`. Defines operational and benchmark observation projection, Rasch model, linking, contextual effects, progression, and recommended optional privacy-preserving attestations.
-- **Current repo state:** Documentation-only proposal; no existing normative specification, schema, scorer, or execution path changed. Main remains unchanged by this task.
-- **Next affordable move:** Review the RFC, then select a minimal normalized observation format and implement an optional local Rasch estimator with synthetic and operational fixtures.
-- **Why:** Adds statistical measurement over existing CEP evidence without duplicating the execution or authority substrate.
-- **Validation / evidence:** See EV-CAPABILITY-CALIBRATION-RFC in `.agents/EVIDENCE.md`. Targeted checks only; repository-wide commands were not run from the GitHub connector.
+- **Current outcome:** Review and adopt the revised optional empirical capability calibration profile on `rfc/capability-calibration`.
+- **Last completed work:** Revised RFC-0001 from v0.1.0 to v0.2.0 after independent adversarial review of blob `2f8c844c3db549909caf75b3fad6c18f72e33c51`. Addressed findings F-01 through F-12: preserve CEP Capability semantics, separate operational and evaluative responses, use one binary logistic estimator with multiple difficulty representations, require identification and validity checks, preserve population and lineage, establish longitudinal scale identity, and retain BBS as the recommended optional genuine ZKP path.
+- **Current repo state:** Documentation-only proposal; no normative specification, schema, scorer, execution or authority changes. Main remains unchanged by this task.
+- **Next affordable move:** Review and approve v0.2.0, then implement the three logical contracts and optional local binary logistic estimator with synthetic and operational fixtures. Keep attestation implementation separate from statistical acceptance.
+- **Why:** Reuses existing operational evidence and domain representations to support generalizable, difficulty-adjusted proficiency measurement without new operational infrastructure.
+- **Validation / evidence:** See EV-CAPABILITY-CALIBRATION-RFC-REVISION in `.agents/EVIDENCE.md`. Read-back verified version, eight internal links, all twelve findings' corresponding text, required metadata keys and mathematical examples. Repository-wide validation was not run.
 - **Files recently modified:** `rfc/RFC-0001-capability-calibration.md`, `rfc/index.md`, `.agents/CURRENT_STATUS.md`, `.agents/EVIDENCE.md`.
-- **Cautions:** Draft only. Final schema names, numerical library and cryptographic suite selection are deferred; no implementation or conformance claim. Existing handoff below is retained for continuity.
-
+- **Cautions:** Draft only. Schema IDs, exact dependency versions, implementation diagnostics and cryptographic suite versions remain implementation decisions. No statistical estimator or proof feature is implemented. Historical handoff below retained for continuity.
 
 ## Last Updated
 
