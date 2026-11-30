@@ -19,6 +19,9 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Check dependency lock
+        run: uv lock --check
+
       - name: Validate, test, conformance, smoke
         run: |
           if command -v just >/dev/null 2>&1; then
@@ -36,14 +39,11 @@ jobs:
 
       - name: Optional calibration profile tests
         run: |
-          uv run --extra calibration pytest tests/test_calibration.py
-          uv run --extra calibration cep calibration fit examples/calibration/operations.json reports/calibration/example.json
-          uv run --extra calibration python -c "import json; r=json.load(open('reports/calibration/example.json')); assert r['disposition'] == 'qualified' and r['eligible'] == 60"
-      - name: Capture resolved Python lock
-        run: |
-          echo CEP_UV_LOCK_START
-          base64 -w 1000 uv.lock
-          echo CEP_UV_LOCK_END
+          uv run --locked --extra calibration pytest tests/test_calibration.py
+          uv run --locked --extra calibration cep calibration fit examples/calibration/operations.json reports/calibration/example.json
+          uv run --locked --extra calibration python -c "import json; r=json.load(open('reports/calibration/example.json')); assert r['disposition'] == 'qualified' and r['eligible'] == 60"
+          uv run --locked cep calibration predict reports/calibration/example.json examples/calibration/prediction.json reports/calibration/prediction.json
+          uv run --locked python -c "import json; r=json.load(open('reports/calibration/prediction.json')); assert r['disposition'] == 'qualified' and 0 < r['probability'] < 1"
 
   optional-attestation:
     runs-on: ubuntu-latest
@@ -55,11 +55,5 @@ jobs:
       - name: Test optional BBS and Ed25519 attestation
         working-directory: attestation
         run: |
-          npm install --ignore-scripts
+          npm ci --ignore-scripts
           npm test
-      - name: Capture resolved attestation lock
-        working-directory: attestation
-        run: |
-          echo CEP_NPM_LOCK_START
-          base64 -w 1000 package-lock.json
-          echo CEP_NPM_LOCK_END

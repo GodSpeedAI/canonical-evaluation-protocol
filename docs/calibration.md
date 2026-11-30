@@ -18,11 +18,11 @@ This initial implementation is a bounded reference slice of [RFC-0001](../rfc/RF
 Install the optional numerical dependencies:
 
 ```sh
-uv sync --extra calibration
+uv sync --locked --extra calibration
 uv run --extra calibration cep calibration fit observations.json report.json
 ```
 
-A normalized dataset contains a specification and observations. The Python contracts in `cep.calibration.contracts` expose Pydantic JSON schemas using `model_json_schema()`. Select a single construct, source kind, rubric, target/observed population, scale revision and difficulty mode. An observation carries the subject configuration, logical opportunity, case and revision, time, evidence references, and a binary response or exclusion reason. The operational adapter expects the producer's evidence-backed outcome classification; it does not infer success from arbitrary logs. The benchmark adapter uses an explicit campaign manifest and never labels evaluation proficiency as operational proficiency.
+A normalized dataset contains a specification and observations. The JSON field construct_ref identifies the evaluation construct. The Python contracts in `cep.calibration.contracts` expose Pydantic JSON schemas using `model_json_schema()`. Select a single construct, source kind, rubric, target/observed population, scale revision and difficulty mode. An observation carries the subject configuration, logical opportunity, case and revision, time, evidence references, and a binary response or exclusion reason. The operational adapter expects the producer's evidence-backed outcome classification; it does not infer success from arbitrary logs. The benchmark adapter uses an explicit campaign manifest and never labels evaluation proficiency as operational proficiency.
 
 Modes: item (case ID and revision), family, features (numeric case attributes), or external (declared independently calibrated difficulty in logits). For fixed item anchors, use the compact JSON array string of item ID and revision as the difficulty key, e.g. `["case","1"]`; for family anchors use the family name. Without anchors the item/family estimator fixes the first sorted observed key at zero, a local identification convention, not a longitudinal link. Feature mode has no difficulty intercept; define the zero reference explicitly. Supply predictor definitions and availability in feature_basis; prospective predictors (including external difficulty) require observation feature_timing of pre_outcome or planned. The producer remains responsible for truthful feature timing and avoiding outcome leakage.
 
@@ -40,7 +40,7 @@ The separate Node.js 22+ reference package under `attestation/` uses Digital Baz
 
 ```sh
 cd attestation
-npm install --ignore-scripts
+npm ci --ignore-scripts
 npm test
 ```
 
@@ -63,3 +63,11 @@ uv run cep calibration compare-fixed before.json after.json '["workflow","v1"]' 
 ```
 
 The comparison refuses independently centered reports and different fixed bases. It is conditional on unchanged difficulty calibration, with no independent anchor drift proof. General independent-scale linking, automatic trend fitting and propagation of anchor uncertainty are deferred. A qualified change is not itself a CEP Capability update.
+
+### Predict a specified outcome
+
+```sh
+uv run cep calibration predict reports/calibration/operations.json examples/calibration/prediction.json reports/calibration/prediction.json
+```
+
+The prediction command uses the calibrated proficiency, difficulty and context coefficients. It refuses unknown configurations and out-of-range difficulty or predictor values, and reports a conditional point estimate and point-estimate difficulty horizon. Marginal range checks are not proof of joint support. It does not produce a predictive interval or conservative decision horizon.

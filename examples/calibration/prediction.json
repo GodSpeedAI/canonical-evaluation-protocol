@@ -1,0 +1,10 @@
+{
+  "construct_ref": "customer-exception-resolution",
+  "rubric": "illustrative-rubric-v1",
+  "subject": "workflow",
+  "configuration": "v2",
+  "item": "new-case",
+  "item_revision": "1",
+  "family": "class-1",
+  "target_probability": 0.8
+}

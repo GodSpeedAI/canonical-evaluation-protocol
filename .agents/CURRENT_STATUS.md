@@ -14,16 +14,16 @@ timestamp: "2026-06-27T00:00:00Z"
 
 # Agent State
 
-## Capability calibration RFC handoff — 2026-11-30, ChatGPT
+## Capability calibration implementation handoff — 2026-11-30, ChatGPT
 
-- **Current outcome:** Review and adopt the revised optional empirical capability calibration profile on `rfc/capability-calibration`.
-- **Last completed work:** Revised RFC-0001 from v0.1.0 to v0.2.0 after independent adversarial review of blob `2f8c844c3db549909caf75b3fad6c18f72e33c51`. Addressed findings F-01 through F-12: preserve CEP Capability semantics, separate operational and evaluative responses, use one binary logistic estimator with multiple difficulty representations, require identification and validity checks, preserve population and lineage, establish longitudinal scale identity, and retain BBS as the recommended optional genuine ZKP path.
-- **Current repo state:** Documentation-only proposal; no normative specification, schema, scorer, execution or authority changes. Main remains unchanged by this task.
-- **Next affordable move:** Review and approve v0.2.0, then implement the three logical contracts and optional local binary logistic estimator with synthetic and operational fixtures. Keep attestation implementation separate from statistical acceptance.
-- **Why:** Reuses existing operational evidence and domain representations to support generalizable, difficulty-adjusted proficiency measurement without new operational infrastructure.
-- **Validation / evidence:** See EV-CAPABILITY-CALIBRATION-RFC-REVISION in `.agents/EVIDENCE.md`. Read-back verified version, eight internal links, all twelve findings' corresponding text, required metadata keys and mathematical examples. Repository-wide validation was not run.
-- **Files recently modified:** `rfc/RFC-0001-capability-calibration.md`, `rfc/index.md`, `.agents/CURRENT_STATUS.md`, `.agents/EVIDENCE.md`.
-- **Cautions:** Draft only. Schema IDs, exact dependency versions, implementation diagnostics and cryptographic suite versions remain implementation decisions. No statistical estimator or proof feature is implemented. Historical handoff below retained for continuity.
+- **Current outcome:** Validate the initial executable RFC-0001 reference implementation in draft PR #5.
+- **Last completed work:** Optional local binary logistic estimator; Pydantic contracts, explicit operational/benchmark adapters, four difficulty modes, identification and separation checks, conditional uncertainty, fixed-scale progression and scoped prediction, example data, separate BBS/Ed25519 package, lock files and CI.
+- **Current repo state:** Draft implementation on `rfc/capability-calibration`; no change to main or existing normative specs. Existing CEP Capability and authority semantics remain unchanged.
+- **Next affordable move:** Inspect final PR CI and review limitations against RFC-0001. Exercise a real producer export and add supported held-out diagnostics, independent scale linking and anchor uncertainty if required for adoption.
+- **Why:** Establishes an executable, portable mathematical measurement instrument without a new runtime or database.
+- **Validation / evidence:** See EV-CAPABILITY-CALIBRATION-IMPLEMENTATION in `.agents/EVIDENCE.md`. CI on commit `10d6ba826524235004275ea89f89942e0c032f32` passed; final lock/prediction commit requires its own CI result.
+- **Files recently modified:** `src/cep/calibration/`, `src/cep/cli.py`, `tests/test_calibration.py`, `attestation/`, `examples/calibration/`, `docs/calibration.md`, `pyproject.toml`, `uv.lock`, CI and handoff records.
+- **Cautions:** Reference slice is not a full conformance claim. Estimates are qualified; in-sample diagnostics, fixed difficulty uncertainty conditional, no general independent-scale linking or held-out assessment, no predicate/computation proofs. BBS uses a pinned draft-family suite; not W3C VC conformance. Producer mapping and truthful predictor timing remain application responsibilities.
 
 ## Last Updated
 

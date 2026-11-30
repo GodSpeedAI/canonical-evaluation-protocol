@@ -58,3 +58,19 @@ def project_benchmark(input_path: Path, output: Path) -> None:
     except (ValueError, OSError, KeyError, TypeError) as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(2) from exc
+
+
+@app.command("predict")
+def predict_command(report_path: Path, request_path: Path, output: Path) -> None:
+    """Evaluate a supported configuration and difficulty using a fitted report."""
+    from cep.calibration.prediction import PredictionInput, predict
+    try:
+        report = Report.model_validate_json(report_path.read_text(encoding="utf-8"))
+        request = PredictionInput.model_validate_json(request_path.read_text(encoding="utf-8"))
+        result = predict(report, request)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(result.model_dump_json(indent=2)+"\n", encoding="utf-8")
+    except (ValueError, OSError) as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(2) from exc
+    typer.echo(f"{result.disposition}: {output}")

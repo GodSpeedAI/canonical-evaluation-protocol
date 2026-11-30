@@ -178,6 +178,23 @@ def calibrate(data: Dataset) -> Report:
     else:
         difficulties = np.asarray([sum(row.item_features[name]*fit.x[columns[("difficulty_feature", name)]] for name in s.item_feature_names) for row in rows])
     diagnostics["observed_difficulty_range"] = [float(np.min(difficulties)), float(np.max(difficulties))]
+    support = {}
+    for subject in subjects:
+        ids = [i for i, row in enumerate(rows) if _subject(row) == subject]
+        support[subject] = {
+            "difficulty": [float(np.min(difficulties[ids])), float(np.max(difficulties[ids]))],
+            "item_features": {
+                name: [min(rows[i].item_features[name] for i in ids),
+                       max(rows[i].item_features[name] for i in ids)]
+                for name in s.item_feature_names
+            },
+            "context": {
+                name: [min(rows[i].context[name] for i in ids),
+                       max(rows[i].context[name] for i in ids)]
+                for name in s.context_names
+            },
+        }
+    diagnostics["subject_support"] = support
     diagnostics["residual_rule"] = "exploratory |z|>3 with n>=10; not a formal adjusted significance test"
     limitations.append("Model checks are in-sample and exploratory; external predictive validity not evaluated.")
     if flags:

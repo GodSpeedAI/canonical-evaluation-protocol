@@ -446,3 +446,15 @@ None.
 - **Fidelity**: Preserves original architectural economy and existing Capability, Affordance, evidence, authority and scoring semantics. Statistical acceptance independent from optional proof integration.
 - **Remaining gaps**: Maintainer approval, normative profile and wire schema selection, estimator implementation, fixtures and execution tests, dependency/suite selection and optional attestation integration.
 - **Status**: Revised draft; not accepted or implemented.
+
+
+## EV-CAPABILITY-CALIBRATION-IMPLEMENTATION — Executable reference slice
+
+- **Date**: 2026-11-30
+- **Agent**: ChatGPT
+- **Task**: Implement RFC-0001 v0.2.0 in a separate branch, using GitHub Actions for settlement.
+- **Outcome**: Draft PR #5 includes an optional local estimator, four difficulty modes, observation contracts and adapters, explicit unsupported/descriptive fallback, fixed-anchor comparison and scoped prediction, a synthetic operational example, and optional BBS/Ed25519 attestation.
+- **Validation evidence**: Initial CI run 46495604200 failed because the Pydantic field construct shadowed a BaseModel method. Renamed to construct_ref without weakening warnings. Run 46495774163 passed 149 existing tests (11 skipped including numerical extra), 7 calibration tests and four-family smoke/conformance. Run 46495974236 passed separate BBS/Ed25519 and statistical jobs. Run 46496333789 for commit `10d6ba826524235004275ea89f89942e0c032f32` passed 149 existing tests, 10 optional calibration tests, operational CLI example (60 eligible, qualified), and 2 attestation tests. The generated Python and npm locks were recovered from those trusted CI logs and committed; final locked CI and prediction tests are a separate verification step.
+- **Fidelity**: No changes to normative CEP ontology, existing scorer semantics, execution or authority. Numerical and crypto dependencies remain optional/separate. No full profile conformance or operational capability claim.
+- **Remaining gaps**: Real producer exports, general independent-scale linking, anchor uncertainty/drift detection, held-out model assessment, richer prediction uncertainty, conservative horizons, larger sparse data optimizations, predicate/computation proofs. Cryptographic trust/revocation and key management remain application responsibilities.
+- **Status**: Draft reference implementation; final PR review and CI required.

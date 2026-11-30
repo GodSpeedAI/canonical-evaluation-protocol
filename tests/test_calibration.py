@@ -12,14 +12,14 @@ pytest.importorskip("scipy")
 from cep.calibration.estimator import calibrate, difficulty_horizon
 
 
-def dataset(mode="item", *, separated=False, confounded=False):
+def dataset(mode="item", *, separated=False, confounded=False, contextual=False):
     rng = np.random.default_rng(23)
     rows = []
     for subject, theta in (("A", -0.7), ("B", 0.7)):
         for i, b in enumerate((0., 1., 2.)):
             for repeat in range(150):
                 x = float(subject == "B") if confounded else float(repeat % 2)
-                p = 1/(1+math.exp(-(theta-b+(.6*x if confounded else 0.))))
+                p = 1/(1+math.exp(-(theta-b+(.6*x if (confounded or contextual) else 0.))))
                 y = 1 if separated else int(rng.random() < p)
                 item = f"i{i}" if mode == "item" else f"i{i}-{repeat}-{subject}"
                 rows.append(Observation(
@@ -37,7 +37,7 @@ def dataset(mode="item", *, separated=False, confounded=False):
         feature_basis="predeclared synthetic predictors",
         external_basis="fixed simulated logit difficulty" if mode == "external" else None,
         item_feature_names=["complexity"] if mode == "features" else [],
-        context_names=["intervention"] if confounded else [],
+        context_names=["intervention"] if (confounded or contextual) else [],
     )
     return Dataset(specification=spec, observations=rows)
 
@@ -128,3 +128,36 @@ def test_exclusions_and_penalized_separation():
     result = calibrate(Dataset(specification=spec, observations=[row]))
     assert result.disposition == "descriptive_only"
     assert result.exclusion_counts == {"unobserved":1}
+
+
+def test_contextual_prediction_and_support():
+    from cep.calibration.prediction import PredictionInput, predict
+    report = calibrate(dataset("features", contextual=True))
+    assert report.disposition == "qualified"
+    beta = next(e.value for e in report.estimates if e.kind=="context")
+    assert beta == pytest.approx(.6, abs=.4)
+    request = PredictionInput(construct_ref="resolution", rubric="r1", subject="A",
+        configuration="v1", item="unseen-case", item_revision="1",
+        item_features={"complexity":1.}, context={"intervention":1.})
+    result = predict(report, request)
+    assert result.disposition == "qualified"
+    assert 0 < result.probability < 1
+    assert result.estimated_difficulty_horizon is not None
+    assert predict(report, request.model_copy(update={"item_features":{"complexity":100.}})).disposition == "unsupported"
+    assert predict(report, request.model_copy(update={"configuration":"unknown"})).disposition == "unsupported"
+
+
+def test_material_crossing_residuals_and_clusters():
+    d = dataset("family")
+    rows = []
+    for r in d.observations:
+        if r.family == "f2":
+            continue
+        i = int(r.opportunity.rsplit("-",1)[1])
+        high = (r.subject=="A") == (r.family=="f0")
+        rows.append(r.model_copy(update={"response":int(i < (135 if high else 15))}))
+    assert calibrate(Dataset(specification=d.specification, observations=rows)).disposition == "unsuitable"
+    clustered = [r.model_copy(update={"cluster":r.subject}) for r in d.observations]
+    report = calibrate(Dataset(specification=d.specification, observations=clustered))
+    assert report.disposition == "qualified"
+    assert report.uncertainty_method == "unavailable"
