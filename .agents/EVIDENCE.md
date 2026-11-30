@@ -419,3 +419,16 @@ None.
 - **Adversarial re-test**: garbage-summary 99→84/partial; mixed fabricated evidence →35/invalid; rg-ac-0001 detector emits `declared_observed_collapse`; settled-positive case now scoreable; non-collapsing fixture now fails conformance.
 - **Outcome**: Post-fix verdict PASS for `v0.1.0` initial-benchmark release. DEBT-0002…0008 resolved; OQ-0008 resolved.
 - **Status**: Complete.
+
+## EV-CAPABILITY-CALIBRATION-RFC — Empirical capability calibration proposal
+
+- **ID**: EV-CAPABILITY-CALIBRATION-RFC
+- **Date**: 2026-11-30
+- **Agent**: ChatGPT
+- **Task**: Draft an optional IRT measurement profile with recommended zero-knowledge proofs, on a separate branch.
+- **Outcome**: RFC-0001 draft and index committed on `rfc/capability-calibration`. Supports ordinary operational outcomes and benchmark data, configuration and intervention measurement, linked scales and optional selective-disclosure or predicate/computation proofs.
+- **Files changed**: `rfc/RFC-0001-capability-calibration.md`, `rfc/index.md`, `.agents/CURRENT_STATUS.md`, `.agents/EVIDENCE.md`.
+- **Validation commands / methods**: GitHub connector read-back of draft, required OKF frontmatter key presence check, resolution of all five relative RFC links against branch, JavaScript arithmetic check of Rasch examples (0.880797, 0.731059, 0.613706 logits for 80% horizon). RFC index update succeeded. Full `just all` and repository OKF validator not run; connector provides file access, not a repository execution environment.
+- **Fidelity notes**: No normative or runtime changes; preserves existing CEP semantics. Proofs recommended for sensitive external attestations, not required by the measurement profile.
+- **Remaining gaps**: Maintainer review, normative profile/schema and estimator implementation, test fixtures, optional cryptographic integration.
+- **Status**: Draft authored; not implemented or accepted.
