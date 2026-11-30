@@ -30,3 +30,6 @@ jobs:
             uv run cep conformance anti-collapse
             uv run cep run reality-gap-corpus
           fi
+
+      - name: Optional calibration profile tests
+        run: uv run --extra calibration pytest tests/test_calibration.py

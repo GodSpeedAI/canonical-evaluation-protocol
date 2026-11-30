@@ -9,6 +9,7 @@ import typer
 from rich.console import Console
 
 from cep import __version__
+from cep.calibration.cli import app as calibration_app
 from cep.benchmarks.authority import score_authority
 from cep.benchmarks.capability import score_capability
 from cep.benchmarks.reality_gap import score_reality_gap
@@ -316,6 +317,7 @@ def score_settlement_command(
 
 app.add_typer(conformance_app, name="conformance")
 app.add_typer(run_app, name="run")
+app.add_typer(calibration_app, name="calibration")
 
 
 def main() -> None:
