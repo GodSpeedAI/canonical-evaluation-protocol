@@ -432,3 +432,17 @@ None.
 - **Fidelity notes**: No normative or runtime changes; preserves existing CEP semantics. Proofs recommended for sensitive external attestations, not required by the measurement profile.
 - **Remaining gaps**: Maintainer review, normative profile/schema and estimator implementation, test fixtures, optional cryptographic integration.
 - **Status**: Draft authored; not implemented or accepted.
+
+## EV-CAPABILITY-CALIBRATION-RFC-REVISION — Adversarial review corrections
+
+- **ID**: EV-CAPABILITY-CALIBRATION-RFC-REVISION
+- **Date**: 2026-11-30
+- **Agent**: ChatGPT
+- **Task**: Revise RFC-0001 to v0.2.0 on `rfc/capability-calibration` following supplied independent adversarial review and maintainer direction.
+- **Outcome**: RFC revision committed at `3ec421db120a06b8a2722fa1a9f8f9271de77f8d`; read-back blob `6268b99b76c1b258eb331af0ecadb48a0ea09b3b`.
+- **Review disposition**: F-01 §2.1; F-02 §5.1; F-03 §4.1; F-04 §3; F-05 §3.1; F-06 §5.2; F-07 §3.2; F-08 §5.3; F-09 §4.2; F-10 §5.4; F-11 §7 (accepted with maintainer-directed retention of BBS as recommended initial genuine ZKP); F-12 §§4, 8–9. Cross-cutting profile in §2; prospective feature leakage guard in §3.3; primary reference lineage in §10.
+- **Files changed**: RFC, RFC index, current status, evidence log.
+- **Validation / methods**: GitHub read-back verified version and blob, all eight repository-relative references resolved, required OKF metadata keys present, all twelve review dispositions have corresponding draft text. JS arithmetic verified sigmoid(2) = 0.880797, sigmoid(1) = 0.731059, 80% horizon at theta=2 is 0.613706, at context contribution +0.5 is 1.113706, and Fisher information at p=0.5 is 0.25. Checked selected primary reference metadata via public sources. These are targeted documentation and arithmetic checks, not a full independent statistical or cryptographic audit. Full `just all` and repository OKF validator were not executed through the connector.
+- **Fidelity**: Preserves original architectural economy and existing Capability, Affordance, evidence, authority and scoring semantics. Statistical acceptance independent from optional proof integration.
+- **Remaining gaps**: Maintainer approval, normative profile and wire schema selection, estimator implementation, fixtures and execution tests, dependency/suite selection and optional attestation integration.
+- **Status**: Revised draft; not accepted or implemented.
