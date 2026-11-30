@@ -25,13 +25,13 @@ def dataset(mode="item", *, separated=False, confounded=False):
                 rows.append(Observation(
                     opportunity=f"{subject}-{i}-{repeat}", subject=subject, configuration="v1",
                     item=item, item_revision="1", family=f"f{i}", source_kind="operational",
-                    construct="resolution", rubric="r1", time="2026-01-01",
+                    construct_ref="resolution", rubric="r1", time="2026-01-01",
                     source_refs=[f"evidence:{subject}-{i}-{repeat}"], response=y,
                     item_features={"complexity":b}, context={"intervention":x},
                     external_difficulty=b,
                 ))
     spec = Specification(
-        construct="resolution", question="resolve cases", rubric="r1",
+        construct_ref="resolution", question="resolve cases", rubric="r1",
         source_kind="operational", target_population="test cases", observed_population="synthetic",
         window="synthetic", scale_id="local", scale_revision="1", mode=mode,
         feature_basis="predeclared synthetic predictors",
@@ -79,7 +79,7 @@ def test_horizon_and_semantics():
         benchmark_family="SettlementBench", score=100, status="pass", critical_failures=[],
         warnings=[], generated_at="2026-01-01", metrics={})
     manifest = BenchmarkManifest(result_id="r", opportunity="o", subject="judge",
-        configuration="v1", item_revision="1", construct="correct failure detection",
+        configuration="v1", item_revision="1", construct_ref="correct failure detection",
         rubric="judge-r1", source_refs=["evidence"])
     row = benchmark_observation(result, manifest)
     assert row.response == 1

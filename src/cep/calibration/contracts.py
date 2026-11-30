@@ -22,7 +22,7 @@ class Observation(Contract):
     item_revision: Ref
     family: Ref | None = None
     source_kind: Source
-    construct: Ref
+    construct_ref: Ref
     rubric: Ref
     time: Ref
     source_refs: list[Ref] = Field(min_length=1)
@@ -41,7 +41,7 @@ class Observation(Contract):
 
 
 class Specification(Contract):
-    construct: Ref
+    construct_ref: Ref
     question: Ref
     rubric: Ref
     source_kind: Source
@@ -92,10 +92,10 @@ class Dataset(Contract):
             if row.opportunity in seen:
                 raise ValueError("duplicate logical opportunity; resolve retries/corrections first")
             seen.add(row.opportunity)
-            if (row.construct, row.rubric, row.source_kind) != (
-                s.construct, s.rubric, s.source_kind
+            if (row.construct_ref, row.rubric, row.source_kind) != (
+                s.construct_ref, s.rubric, s.source_kind
             ):
-                raise ValueError("response construct, rubric or source kind mismatch")
+                raise ValueError("response construct_ref, rubric or source kind mismatch")
             if row.response is None:
                 continue
             if s.mode == "family" and row.family is None:

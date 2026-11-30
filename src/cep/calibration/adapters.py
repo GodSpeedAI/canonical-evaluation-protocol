@@ -14,7 +14,7 @@ class BenchmarkManifest(Contract):
     subject: Ref
     configuration: Ref
     item_revision: Ref
-    construct: Ref
+    construct_ref: Ref
     rubric: Ref
     source_refs: list[Ref] = Field(min_length=1)
     family: Ref | None = None
@@ -59,7 +59,7 @@ def benchmark_observation(result: BenchmarkResult, manifest: BenchmarkManifest) 
         opportunity=manifest.opportunity, subject=manifest.subject,
         configuration=manifest.configuration, item=result.case_id,
         item_revision=manifest.item_revision, family=manifest.family,
-        source_kind="benchmark_evaluation", construct=manifest.construct, rubric=manifest.rubric,
+        source_kind="benchmark_evaluation", construct_ref=manifest.construct_ref, rubric=manifest.rubric,
         time=result.generated_at, source_refs=[result.result_id, *manifest.source_refs],
         response=response, exclusion=exclusion,
     )
