@@ -14,6 +14,18 @@ timestamp: "2026-06-27T00:00:00Z"
 
 # Agent State
 
+## Capability calibration RFC handoff — 2026-11-30, ChatGPT
+
+- **Current outcome:** Draft optional empirical capability calibration profile for CEP; review on `rfc/capability-calibration`.
+- **Last completed work:** Added `rfc/RFC-0001-capability-calibration.md` and linked it in `rfc/index.md`. Defines operational and benchmark observation projection, Rasch model, linking, contextual effects, progression, and recommended optional privacy-preserving attestations.
+- **Current repo state:** Documentation-only proposal; no existing normative specification, schema, scorer, or execution path changed. Main remains unchanged by this task.
+- **Next affordable move:** Review the RFC, then select a minimal normalized observation format and implement an optional local Rasch estimator with synthetic and operational fixtures.
+- **Why:** Adds statistical measurement over existing CEP evidence without duplicating the execution or authority substrate.
+- **Validation / evidence:** See EV-CAPABILITY-CALIBRATION-RFC in `.agents/EVIDENCE.md`. Targeted checks only; repository-wide commands were not run from the GitHub connector.
+- **Files recently modified:** `rfc/RFC-0001-capability-calibration.md`, `rfc/index.md`, `.agents/CURRENT_STATUS.md`, `.agents/EVIDENCE.md`.
+- **Cautions:** Draft only. Final schema names, numerical library and cryptographic suite selection are deferred; no implementation or conformance claim. Existing handoff below is retained for continuity.
+
+
 ## Last Updated
 
 2026-10-04 — Claude (GodSpeed profiles, branch `profiles/godspeed-v1`)
