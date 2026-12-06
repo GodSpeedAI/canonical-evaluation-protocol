@@ -117,3 +117,15 @@ See `.agents/EVIDENCE.md` entries `EV-OKF-REPAIR`, `EV-CR-REVIEW-FIXES`, `EV-REA
 ## GodSpeed glossary consolidation (2026-11-20)
 
 Reconciled `GLOSSARY.md` against its owner contracts and source. Cross-checked glossary targets, source links and the eleven semantic scenarios. Runtime and proof behavior are outside this change.
+
+
+## 2026-12-06 — Semantic Least Privilege RFC handoff (ChatGPT)
+- **Last Updated:** 2026-12-06, ChatGPT.
+- **Current Outcome Being Pursued:** Review RFC-0002 and establish a bounded SLP benchmark corpus.
+- **Last Completed Work:** Created draft RFC-0002 on a branch based on RFC-0001 calibration; indexed proposal.
+- **Current Repo State:** Proposal only; no normative or executable changes for SLP.
+- **Next Affordable Move:** Review family/profile choice and freeze paired cases and effect oracle.
+- **Why This Next Move Matters:** Prevents metric gaming and unsupported security claims before implementation.
+- **Validation / Evidence:** GitHub content readback; local CI not executed in this session.
+- **Files Recently Modified:** rfc/RFC-0002-semantic-least-privilege.md, rfc/index.md, rfc/log.md, .agents/CURRENT_STATUS.md.
+- **Cautions for Next Agent:** Calibration does not override critical security gates; preserve existing CEP distinctions and producer authority.
