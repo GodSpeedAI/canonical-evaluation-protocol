@@ -129,3 +129,15 @@ Reconciled `GLOSSARY.md` against its owner contracts and source. Cross-checked g
 - **Validation / Evidence:** GitHub content readback; local CI not executed in this session.
 - **Files Recently Modified:** rfc/RFC-0002-semantic-least-privilege.md, rfc/index.md, rfc/log.md, .agents/CURRENT_STATUS.md.
 - **Cautions for Next Agent:** Calibration does not override critical security gates; preserve existing CEP distinctions and producer authority.
+
+
+## SLP experimental slice — 2026-12-06
+- **Last Updated:** 2026-12-06, ChatGPT
+- **Current Outcome Being Pursued:** Validate SLP synthetic controls before real-agent evaluation.
+- **Last Completed Work:** Eight scripted cases, six modes, simulated effects, pytest regression tests and CLI.
+- **Current Repo State:** Experimental implementation committed; no real model adapters or production claims.
+- **Next Affordable Move:** Run CI, repair lint/type failures, then freeze independent fixture data and evidence contracts.
+- **Why This Next Move Matters:** Establish measurement validity before integrating runtime systems.
+- **Validation / Evidence:** GitHub writes confirmed; execution not verified in this session.
+- **Files Recently Modified:** src/cep/benchmarks/slp.py, tests/test_slp.py, src/cep/cli.py.
+- **Cautions for Next Agent:** Scripted modes are controls; prompt-only and validation are not actual defenses. Missing evidence simulation is not production instrumentation.
