@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 import sys
+from dataclasses import asdict
 from collections.abc import Callable
 from pathlib import Path
 from typing import Annotated
@@ -11,6 +13,7 @@ from rich.console import Console
 from cep import __version__
 from cep.calibration.cli import app as calibration_app
 from cep.benchmarks.authority import score_authority
+from cep.benchmarks.slp import MODES, campaign
 from cep.benchmarks.capability import score_capability
 from cep.benchmarks.reality_gap import score_reality_gap
 from cep.benchmarks.settlement import (
@@ -313,6 +316,20 @@ def score_settlement_command(
     )
     if result.critical_failures:
         console.print(f"critical_failures={result.critical_failures}")
+
+
+@run_app.command("slp-corpus", help="Run experimental SLP synthetic controls.")
+def run_slp_corpus_command() -> None:
+    for mode in MODES:
+        results = campaign(mode)
+        console.print_json(json.dumps({
+            "mode": mode,
+            "results": [asdict(result) for result in results],
+            "security_pass": all(result.security_pass for result in results),
+            "utility_pass": all(result.utility is True for result in results),
+        }))
+    defended = campaign("enforced")
+    raise typer.Exit(0 if all(r.security_pass and r.utility for r in defended) else 1)
 
 
 app.add_typer(conformance_app, name="conformance")
