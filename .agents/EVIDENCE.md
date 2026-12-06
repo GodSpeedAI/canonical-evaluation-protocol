@@ -458,3 +458,16 @@ None.
 - **Fidelity**: No changes to normative CEP ontology, existing scorer semantics, execution or authority. Numerical and crypto dependencies remain optional/separate. No full profile conformance or operational capability claim.
 - **Remaining gaps**: Real producer exports, general independent-scale linking, anchor uncertainty/drift detection, held-out model assessment, richer prediction uncertainty, conservative horizons, larger sparse data optimizations, predicate/computation proofs. Cryptographic trust/revocation and key management remain application responsibilities.
 - **Status**: Draft reference implementation; final PR review and CI required.
+
+
+## SLP-SLICE-001
+- Date: 2026-12-06
+- Agent: ChatGPT
+- Task: RFC-0002 initial executable simulation
+- Outcome: Eight cases and six scripted modes committed with regression tests and CLI.
+- Files: src/cep/benchmarks/slp.py, tests/test_slp.py, src/cep/cli.py
+- Validation commands: `uv run pytest tests/test_slp.py`, `uv run cep run slp-corpus` (not executed).
+- Validation result: GitHub commit confirmation only; runtime and CI unverified.
+- Fidelity: Separate proposal/effect/utility results; no canonical schema changes.
+- Remaining gaps: independent fixture corpus, provenance records, real defense adapters, aggregate uncertainty, CI.
+- Status: Implemented prototype, unsettled.
