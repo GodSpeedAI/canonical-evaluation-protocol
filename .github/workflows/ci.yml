@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - rfc/semantic-least-privilege
 
 jobs:
   validate-test-smoke:
@@ -36,6 +37,11 @@ jobs:
             uv run cep run settlement-corpus
             uv run cep run capability-corpus
           fi
+
+      - name: SLP synthetic benchmark
+        run: |
+          uv run pytest tests/test_slp.py -v
+          uv run cep run slp-corpus
 
       - name: Optional calibration profile tests
         run: |
