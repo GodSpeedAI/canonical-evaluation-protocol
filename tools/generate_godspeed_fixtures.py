@@ -12,6 +12,7 @@ Digests come from the vendored DomainForge reference implementation.
 from __future__ import annotations
 
 import copy
+import hashlib
 import importlib.util
 import json
 import sys
@@ -323,6 +324,248 @@ def settlement_packet(world: dict) -> dict:
         "settlement_packet", **{"godspeed.settlement_packet": {"operation_id": "op-0001"}}
     )
     return env
+
+
+# ---- five-stage work chain (semantic_trace) ----
+CHAIN_NS = "godspeed.work_chain"
+RUN = "authority:run-0001"
+STAGES = [
+    ("goal", "domainforge", "cognate-workbench", "One way to tell that it is done."),
+    ("rules", "sea-forge", "sea-forge", "Both steps were put to the rules."),
+    ("work", "realitytrace", "realitytrace", "Two steps on record, each with how it ended."),
+    ("evidence", "cep", "cognate-workbench", "What was asked for is borne out by the record."),
+    ("kept", "cognate", "cognate-workbench", "One thing was kept, on exactly this evidence."),
+]
+
+
+def sha(value: object) -> str:
+    text = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return "sha256:" + hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def seal(chain: dict) -> dict:
+    """Chain every stage to the ones before it. A kept record rests on the evidence stage."""
+    above = sha({"work_ref": chain["work_ref"]})
+    for stage in chain["stages"]:
+        for r in stage["refs"]:
+            if r.get("rests_on") == "evidence":
+                r["rests_on"] = above
+        body = {k: v for k, v in stage.items() if k != "digest"}
+        above = stage["digest"] = sha({"previous": above, "stage": body})
+    return chain
+
+
+def work_chain() -> dict:
+    stages = []
+    for name, owner, holder, words in STAGES:
+        record = {"ref": f"record:{name}-0001", "held_by": holder, "record_digest": HASH_X}
+        if name in ("work", "evidence"):
+            record["authority_ref"] = RUN
+        if name == "kept":
+            record["rests_on"] = "evidence"
+        stages.append(
+            {
+                "stage": name,
+                "meaning_owner": owner,
+                "state": "holds",
+                "words": words,
+                "missing": [],
+                "refs": [record],
+            }
+        )
+    return {
+        "work_ref": "assignment:0001",
+        "judged_at": "2026-10-04T12:00:00.000Z",
+        "state": "holds",
+        "stages": stages,
+        "authorities": [{"authority_ref": RUN, "held_by": "sea-forge", "state": "in_force"}],
+        "effects": [
+            {
+                "effect_ref": "effect:edit-0001",
+                "authority_ref": RUN,
+                "state": "committed",
+                "committed_at": "2026-10-04T11:00:00.000Z",
+            }
+        ],
+    }
+
+
+def open_chain() -> dict:
+    """Work that is still going on: one effect waits, so nothing after it can hold either."""
+    c = work_chain()
+    waits = {"effect_ref": "effect:edit-0002", "authority_ref": RUN, "state": "pending"}
+    c["effects"].append(waits)
+    c["state"], c["stops_at"] = "open", "work"
+    for name, words in (
+        ("work", "It is still going on."),
+        ("evidence", "Nothing on record shows that it holds."),
+        ("kept", "Nothing has been kept from it for next time."),
+    ):
+        stage = next(s for s in c["stages"] if s["stage"] == name)
+        stage["state"], stage["words"] = "open", words
+        if name != "work":
+            stage["refs"] = []
+    return c
+
+
+def revoked_chain() -> dict:
+    """The run lost its authority at 11:30. What it did before stays on record as done; what
+    waited will not happen; and what was visible through it no longer is, also from before."""
+    c = open_chain()
+    ends = "2026-10-04T11:30:00.000Z"
+    c["authorities"][0].update(state="revoked", ended_at=ends)
+    c["effects"][1]["state"] = "void"
+    work = c["stages"][2]
+    work["state"], work["words"] = "broken", "It was stopped before it ended."
+    work["refs"] = [
+        {
+            "ref": "record:work-0001",
+            "held_by": "realitytrace",
+            "authority_ref": RUN,
+            "withheld": "authority_revoked",
+        }
+    ]
+    c["state"] = "broken"
+    return c
+
+
+def semantic_trace(chain: dict, *, sealed: bool = False) -> dict:
+    env = envelope(
+        "semantic_trace",
+        WORLD_A,
+        questions=[
+            {
+                "question_id": "q-chain-0001",
+                "question_form": "Does this work hold from its goal to what was kept?",
+            }
+        ],
+    )
+    chain = chain if sealed else seal(chain)
+    env["extensions"] = profile_ext("semantic_trace", **{CHAIN_NS: chain})
+    return env
+
+
+def chain_mutation(make: Callable[[], dict], fn: Callable[[dict], None]) -> dict:
+    """A chain that says something it may not, with digests that do match what it says."""
+    c = make()
+    fn(c)
+    return semantic_trace(c)
+
+
+def after_sealing(fn: Callable[[dict], None]) -> dict:
+    c = seal(work_chain())
+    fn(c)
+    return semantic_trace(c, sealed=True)
+
+
+CHAIN_INVALID: list[tuple[str, dict, str | None]] = [
+    ("four-stages", chain_mutation(work_chain, lambda c: c["stages"].pop()), None),
+    (
+        "withheld-with-digest",
+        chain_mutation(
+            revoked_chain,
+            lambda c: c["stages"][2]["refs"][0].update(record_digest=HASH_X),
+        ),
+        None,
+    ),
+    (
+        "copies-a-record",
+        chain_mutation(work_chain, lambda c: c["stages"][2]["refs"][0].update(content="text")),
+        None,
+    ),
+    (
+        "time-without-milliseconds",
+        chain_mutation(work_chain, lambda c: c.update(judged_at="2026-10-04T12:00:00Z")),
+        None,
+    ),
+]
+
+
+def swap_owner(c: dict) -> None:
+    c["stages"][1]["meaning_owner"] = "cognate"
+
+
+def swap_order(c: dict) -> None:
+    c["stages"][0], c["stages"][1] = c["stages"][1], c["stages"][0]
+
+
+def other_evidence(c: dict) -> None:
+    c["stages"][4]["refs"][0]["rests_on"] = HASH_X
+
+
+def late_commit(c: dict) -> None:
+    c["effects"][0]["committed_at"] = "2026-10-04T11:30:00.000Z"
+
+
+def visible_again(c: dict) -> None:
+    ref = c["stages"][2]["refs"][0]
+    del ref["withheld"]
+
+
+def holds_withheld(c: dict) -> None:
+    c["stages"][2].update(state="holds", words="Every step is on record.")
+    c["effects"] = []
+    c.update(state="open", stops_at="evidence")
+
+
+def pending_holds(c: dict) -> None:
+    c["stages"][2].update(state="holds")
+    c.update(state="open", stops_at="evidence")
+
+
+def kept_too_early(c: dict) -> None:
+    c["stages"][4].update(state="holds")
+    c["stages"][4]["refs"] = [
+        {"ref": "record:kept-0001", "held_by": "cognate-workbench", "rests_on": "evidence"}
+    ]
+
+
+CHAIN_INVALID_SEMANTIC: list[tuple[str, dict, str]] = [
+    ("words-changed", after_sealing(lambda c: c["stages"][1].update(words="x")), "digest"),
+    ("wrong-owner", chain_mutation(work_chain, swap_owner), "each with its owner"),
+    ("wrong-order", chain_mutation(work_chain, swap_order), "each with its owner"),
+    (
+        "says-it-holds",
+        chain_mutation(open_chain, lambda c: (c.update(state="holds"), c.pop("stops_at"))[0]),
+        "overall state",
+    ),
+    (
+        "stops-elsewhere",
+        chain_mutation(open_chain, lambda c: c.update(stops_at="kept")),
+        "stops_at",
+    ),
+    (
+        "holds-while-missing",
+        chain_mutation(work_chain, lambda c: c["stages"][2]["missing"].append("A step")),
+        "something is missing",
+    ),
+    ("holds-on-withheld", chain_mutation(revoked_chain, holds_withheld), "withheld record"),
+    ("visible-after-revocation", chain_mutation(revoked_chain, visible_again), "still visible"),
+    (
+        "pending-after-revocation",
+        chain_mutation(revoked_chain, lambda c: c["effects"][1].update(state="pending")),
+        "still pending",
+    ),
+    ("committed-after-revocation", chain_mutation(revoked_chain, late_commit), "after its"),
+    (
+        "revoked-without-a-time",
+        chain_mutation(revoked_chain, lambda c: c["authorities"][0].pop("ended_at")),
+        "without saying when",
+    ),
+    (
+        "unknown-authority",
+        chain_mutation(work_chain, lambda c: c.update(authorities=[])),
+        "unknown authority",
+    ),
+    ("holds-while-pending", chain_mutation(open_chain, pending_holds), "not settled"),
+    ("kept-on-other-evidence", chain_mutation(work_chain, other_evidence), "other evidence"),
+    ("kept-before-it-holds", chain_mutation(open_chain, kept_too_early), "does not"),
+    (
+        "kept-nothing",
+        chain_mutation(work_chain, lambda c: c["stages"][4].update(refs=[])),
+        "nothing kept",
+    ),
+]
 
 
 def mutate(env: dict, fn: Callable[[dict], None]) -> dict:
@@ -662,6 +905,30 @@ def build() -> tuple[dict[str, dict], list[dict]]:  # noqa: PLR0915 - one case l
         semantic="error",
         semantic_error="invalid",
     )
+    for name, make in (("holds", work_chain), ("open", open_chain), ("revoked", revoked_chain)):
+        add(
+            f"valid/semantic_trace-{name}.json",
+            "semantic_trace",
+            semantic_trace(make()),
+            schema="valid",
+        )
+    for name, env, why in CHAIN_INVALID:
+        add(
+            f"invalid/semantic_trace-{name}.json",
+            "semantic_trace",
+            env,
+            schema="invalid",
+            schema_error=why,
+        )
+    for name, env, wording in CHAIN_INVALID_SEMANTIC:
+        add(
+            f"invalid-semantic/semantic_trace-{name}.json",
+            "semantic_trace",
+            env,
+            schema="valid",
+            semantic="error",
+            semantic_error=wording,
+        )
     return files, manifest
 
 

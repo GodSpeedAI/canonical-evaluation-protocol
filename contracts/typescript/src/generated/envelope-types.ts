@@ -1302,6 +1302,9 @@ export type ContextBundleProfile = (
         };
         [k: string]: unknown;
       };
+      questions: {
+        [k: string]: unknown;
+      };
       omissions: {
         [k: string]: unknown;
       };
@@ -1626,6 +1629,215 @@ export interface SettlementPacketProfile {
 }
 
 export type SettlementPacketEnvelope = SemanticEnvelope & SettlementPacketProfile;
+
+export interface SemanticTraceProfile {
+  envelope_kind?: "semantic_trace";
+  scope: {
+    /**
+     * Immutable reference to exactly one resolved semantic-world revision (world:<name>@sha256:<digest>); defined by DomainForge.
+     */
+    world_ref: string;
+    /**
+     * Mutable selector (world:<name>). Informational only; consequential records pin world_ref.
+     */
+    world_alias?: string;
+    /**
+     * Presentation only; never identity.
+     */
+    world_label?: string;
+    [k: string]: unknown;
+  };
+  extensions: {
+    "cep.profile": {
+      profile_id: "godspeed.semantic_trace";
+      profile_version: "1.0.0";
+      [k: string]: unknown;
+    };
+    "godspeed.work_chain": {
+      work_ref: string;
+      judged_at: string;
+      state: "holds" | "broken" | "open";
+      stops_at?: "goal" | "rules" | "work" | "evidence" | "kept";
+      /**
+       * @minItems 5
+       */
+      stages: [
+        {
+          stage: "goal" | "rules" | "work" | "evidence" | "kept";
+          meaning_owner: "domainforge" | "sea-forge" | "realitytrace" | "cep" | "cognate";
+          state: "holds" | "broken" | "open";
+          words: string;
+          missing: string[];
+          /**
+           * Items: A record, named and never copied. held_by is where it is kept.
+           */
+          refs: (
+            | {
+                ref: string;
+                held_by: string;
+                record_digest?: string;
+                authority_ref?: string;
+                rests_on?: string;
+              }
+            | {
+                ref: string;
+                held_by: string;
+                authority_ref?: string;
+                withheld: "authority_revoked" | "authority_expired" | "policy";
+              }
+          )[];
+          digest: string;
+        },
+        {
+          stage: "goal" | "rules" | "work" | "evidence" | "kept";
+          meaning_owner: "domainforge" | "sea-forge" | "realitytrace" | "cep" | "cognate";
+          state: "holds" | "broken" | "open";
+          words: string;
+          missing: string[];
+          /**
+           * Items: A record, named and never copied. held_by is where it is kept.
+           */
+          refs: (
+            | {
+                ref: string;
+                held_by: string;
+                record_digest?: string;
+                authority_ref?: string;
+                rests_on?: string;
+              }
+            | {
+                ref: string;
+                held_by: string;
+                authority_ref?: string;
+                withheld: "authority_revoked" | "authority_expired" | "policy";
+              }
+          )[];
+          digest: string;
+        },
+        {
+          stage: "goal" | "rules" | "work" | "evidence" | "kept";
+          meaning_owner: "domainforge" | "sea-forge" | "realitytrace" | "cep" | "cognate";
+          state: "holds" | "broken" | "open";
+          words: string;
+          missing: string[];
+          /**
+           * Items: A record, named and never copied. held_by is where it is kept.
+           */
+          refs: (
+            | {
+                ref: string;
+                held_by: string;
+                record_digest?: string;
+                authority_ref?: string;
+                rests_on?: string;
+              }
+            | {
+                ref: string;
+                held_by: string;
+                authority_ref?: string;
+                withheld: "authority_revoked" | "authority_expired" | "policy";
+              }
+          )[];
+          digest: string;
+        },
+        {
+          stage: "goal" | "rules" | "work" | "evidence" | "kept";
+          meaning_owner: "domainforge" | "sea-forge" | "realitytrace" | "cep" | "cognate";
+          state: "holds" | "broken" | "open";
+          words: string;
+          missing: string[];
+          /**
+           * Items: A record, named and never copied. held_by is where it is kept.
+           */
+          refs: (
+            | {
+                ref: string;
+                held_by: string;
+                record_digest?: string;
+                authority_ref?: string;
+                rests_on?: string;
+              }
+            | {
+                ref: string;
+                held_by: string;
+                authority_ref?: string;
+                withheld: "authority_revoked" | "authority_expired" | "policy";
+              }
+          )[];
+          digest: string;
+        },
+        {
+          stage: "goal" | "rules" | "work" | "evidence" | "kept";
+          meaning_owner: "domainforge" | "sea-forge" | "realitytrace" | "cep" | "cognate";
+          state: "holds" | "broken" | "open";
+          words: string;
+          missing: string[];
+          /**
+           * Items: A record, named and never copied. held_by is where it is kept.
+           */
+          refs: (
+            | {
+                ref: string;
+                held_by: string;
+                record_digest?: string;
+                authority_ref?: string;
+                rests_on?: string;
+              }
+            | {
+                ref: string;
+                held_by: string;
+                authority_ref?: string;
+                withheld: "authority_revoked" | "authority_expired" | "policy";
+              }
+          )[];
+          digest: string;
+        },
+        ...{
+          stage: "goal" | "rules" | "work" | "evidence" | "kept";
+          meaning_owner: "domainforge" | "sea-forge" | "realitytrace" | "cep" | "cognate";
+          state: "holds" | "broken" | "open";
+          words: string;
+          missing: string[];
+          /**
+           * Items: A record, named and never copied. held_by is where it is kept.
+           */
+          refs: (
+            | {
+                ref: string;
+                held_by: string;
+                record_digest?: string;
+                authority_ref?: string;
+                rests_on?: string;
+              }
+            | {
+                ref: string;
+                held_by: string;
+                authority_ref?: string;
+                withheld: "authority_revoked" | "authority_expired" | "policy";
+              }
+          )[];
+          digest: string;
+        }[]
+      ];
+      authorities: {
+        authority_ref: string;
+        held_by: string;
+        state: "in_force" | "revoked" | "expired" | "unknown";
+        ended_at?: string;
+      }[];
+      effects: {
+        effect_ref: string;
+        authority_ref: string;
+        state: "pending" | "committed" | "void" | "unknown";
+        committed_at?: string;
+      }[];
+    };
+    [k: string]: unknown;
+  };
+  [k: string]: unknown;
+}
+
+export type SemanticTraceEnvelope = SemanticEnvelope & SemanticTraceProfile;
 
 /**
  * Explicit move of work from one immutable semantic world to another. Never implied by an alias retarget. source_world_ref and target_world_ref must differ (checked by the typed validators).
