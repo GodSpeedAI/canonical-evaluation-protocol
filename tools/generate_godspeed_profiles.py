@@ -286,6 +286,110 @@ def semantic_snapshot_profile() -> dict:
     return base
 
 
+# Millisecond UTC only: such times sort as text, so all validators compare them alike.
+DATE = (
+    r"(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])"
+    r"|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|[12][0-9]))"
+)
+INSTANT = rf"^[0-9]{{4}}-{DATE}T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{{3}}Z$"
+CHAIN_NS = "godspeed.work_chain"
+STAGES = ["goal", "rules", "work", "evidence", "kept"]
+STAGE_MEANING_OWNERS = ["domainforge", "sea-forge", "realitytrace", "cep", "cognate"]
+STAGE_STATES = ["holds", "broken", "open"]
+
+
+def closed(required: list[str], properties: dict) -> dict:
+    return {
+        "type": "object",
+        "required": required,
+        "additionalProperties": False,
+        "properties": properties,
+    }
+
+
+def semantic_trace_profile() -> dict:
+    digest = {"type": "string", "pattern": HASH}
+    instant = {"type": "string", "pattern": INSTANT}
+    ref = {
+        "description": "A record, named and never copied. held_by is where it is kept.",
+        "anyOf": [
+            {
+                "description": "a record that may be looked at",
+                **closed(
+                    ["ref", "held_by"],
+                    {
+                        "ref": nonempty_string(),
+                        "held_by": nonempty_string(),
+                        "record_digest": digest,
+                        "authority_ref": nonempty_string(),
+                        "rests_on": digest,
+                    },
+                ),
+            },
+            {
+                "description": "a withheld record: no digest, which could give it away",
+                **closed(
+                    ["ref", "held_by", "withheld"],
+                    {
+                        "ref": nonempty_string(),
+                        "held_by": nonempty_string(),
+                        "authority_ref": nonempty_string(),
+                        "withheld": {"enum": ["authority_revoked", "authority_expired", "policy"]},
+                    },
+                ),
+            },
+        ],
+    }
+    stage = closed(
+        ["stage", "meaning_owner", "state", "words", "missing", "refs", "digest"],
+        {
+            "stage": {"enum": STAGES},
+            "meaning_owner": {"enum": STAGE_MEANING_OWNERS},
+            "state": {"enum": STAGE_STATES},
+            "words": nonempty_string(),
+            "missing": {"type": "array", "items": nonempty_string()},
+            "refs": {"type": "array", "items": ref},
+            "digest": digest,
+        },
+    )
+    authority = closed(
+        ["authority_ref", "held_by", "state"],
+        {
+            "authority_ref": nonempty_string(),
+            "held_by": nonempty_string(),
+            "state": {"enum": ["in_force", "revoked", "expired", "unknown"]},
+            "ended_at": instant,
+        },
+    )
+    effect = closed(
+        ["effect_ref", "authority_ref", "state"],
+        {
+            "effect_ref": nonempty_string(),
+            "authority_ref": nonempty_string(),
+            "state": {"enum": ["pending", "committed", "void", "unknown"]},
+            "committed_at": instant,
+        },
+    )
+    chain = closed(
+        ["work_ref", "judged_at", "state", "stages", "authorities", "effects"],
+        {
+            "work_ref": nonempty_string(),
+            "judged_at": instant,
+            "state": {"enum": STAGE_STATES},
+            "stops_at": {"enum": STAGES},
+            "stages": {"type": "array", "minItems": 5, "items": stage},
+            "authorities": {"type": "array", "items": authority},
+            "effects": {"type": "array", "items": effect},
+        },
+    )
+    return tightening(
+        "semantic_trace",
+        required=["questions", "provenance"],
+        extension_required=[CHAIN_NS],
+        extension_properties={CHAIN_NS: chain},
+    )
+
+
 RETRIEVAL_COMPLETENESS = ["complete", "partial", "none"]
 CONTEXT_NS = "godspeed.context_bundle"
 
@@ -409,9 +513,15 @@ PROFILES: dict[str, dict] = {
     ),
 }
 
+PROFILES["semantic_trace"] = semantic_trace_profile()
+
 # The semantic_snapshot extension namespace is DomainForge's; the others are GodSpeed's.
 # Profiles that carry a snapshot-style identity declare it in `extensions`.
 DESCRIPTIONS = {
+    "semantic_trace": (
+        "One piece of work in five ordered stages: goal, rules, work, evidence, kept. It refers "
+        "to records and never replaces them (CEP-0008 §9.13)."
+    ),
     "semantic_snapshot": "Bounded state of a semantic world, pinned by world_ref (CEP-0008 §9.11).",
     "context_bundle": (
         "Context retrieved for a work request, pinned to a world. Partial retrieval is "

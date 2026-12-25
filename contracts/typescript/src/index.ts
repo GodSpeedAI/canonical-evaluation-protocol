@@ -21,6 +21,7 @@ export type {
   ExecutionTraceEnvelope,
   EvidencePacketEnvelope,
   SettlementPacketEnvelope,
+  SemanticTraceEnvelope,
   WorldTransition,
 } from "./generated/envelope-types.js";
 
@@ -32,6 +33,7 @@ export const PROFILES = [
   "execution_trace",
   "evidence_packet",
   "settlement_packet",
+  "semantic_trace",
 ] as const;
 export type Profile = (typeof PROFILES)[number];
 
@@ -49,6 +51,15 @@ export type Decision = (typeof DECISIONS)[number];
 
 const BASE_ID = "https://cep.dev/schemas/cep-semantic-envelope.schema.json";
 const IDENTITY_NS = "domainforge.identity";
+const CHAIN_NS = "godspeed.work_chain";
+/** The order of the stages, and whose definitions each one is read by. */
+export const STAGES = [
+  ["goal", "domainforge"],
+  ["rules", "sea-forge"],
+  ["work", "realitytrace"],
+  ["evidence", "cep"],
+  ["kept", "cognate"],
+] as const;
 const schemasDir = resolve(dirname(fileURLToPath(import.meta.url)), "../../../schemas");
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
@@ -149,6 +160,7 @@ export class Contract {
       );
     }
     if (profile === "semantic_snapshot") problems.push(...verifySnapshot(envelope));
+    if (profile === "semantic_trace") problems.push(...verifyWorkChain(envelope));
     return problems;
   }
 
@@ -198,6 +210,141 @@ function verifySnapshot(envelope: unknown): string[] {
   const integrity = envelope["integrity"];
   if (isObject(integrity) && integrity["semantic_hash"] !== closure) {
     problems.push("integrity.semantic_hash differs from domain_model_identity.semantic_closure_hash");
+  }
+  return problems;
+}
+
+/** Covers a stage and, through `previous`, every stage before it. */
+export function stageDigest(previous: string, stage: Record<string, unknown>): string {
+  const { digest: _digest, ...body } = stage;
+  return identityDigest({ previous, stage: body });
+}
+
+/** What the first stage is chained to. */
+export const workDigest = (workRef: string): string => identityDigest({ work_ref: workRef });
+
+const objects = (value: unknown): JsonObject[] => (Array.isArray(value) ? value.filter(isObject) : []);
+const text = (value: unknown): string | undefined => (typeof value === "string" ? value : undefined);
+
+function verifyWorkChain(envelope: unknown): string[] {
+  const ext = isObject(envelope) ? envelope["extensions"] : undefined;
+  const chain = isObject(ext) ? ext[CHAIN_NS] : undefined;
+  if (!isObject(chain)) return [`missing extensions[${JSON.stringify(CHAIN_NS)}]`];
+  const stages = objects(chain["stages"]);
+  if (
+    stages.length !== STAGES.length ||
+    stages.some((s, i) => s["stage"] !== STAGES[i]![0] || s["meaning_owner"] !== STAGES[i]![1])
+  ) {
+    return ["the stages must be goal, rules, work, evidence, kept, each with its owner"];
+  }
+  return [
+    ...chainDigests(chain, stages),
+    ...chainStates(chain, stages),
+    ...chainAuthority(chain, stages),
+    ...chainKept(stages),
+  ];
+}
+
+function chainDigests(chain: JsonObject, stages: JsonObject[]): string[] {
+  const problems: string[] = [];
+  let above = workDigest(String(chain["work_ref"]));
+  for (const stage of stages) {
+    if (stage["digest"] !== stageDigest(above, stage)) {
+      problems.push(`stage ${stage["stage"]}: digest does not cover what it says`);
+    }
+    above = String(stage["digest"]);
+  }
+  return problems;
+}
+
+function chainStates(chain: JsonObject, stages: JsonObject[]): string[] {
+  const problems: string[] = [];
+  for (const stage of stages) {
+    if (stage["state"] !== "holds") continue;
+    const missing = stage["missing"];
+    if (Array.isArray(missing) && missing.length) {
+      problems.push(`stage ${stage["stage"]}: holds while something is missing`);
+    }
+    if (stage["stage"] !== "kept" && !objects(stage["refs"]).length) {
+      problems.push(`stage ${stage["stage"]}: holds without naming a record`);
+    }
+    if (objects(stage["refs"]).some((r) => "withheld" in r)) {
+      problems.push(`stage ${stage["stage"]}: holds on a withheld record`);
+    }
+  }
+  const first =
+    stages.find((s) => s["state"] === "broken") ?? stages.find((s) => s["state"] === "open");
+  if (chain["state"] !== (first ? first["state"] : "holds")) {
+    problems.push("the overall state is not that of the stages");
+  }
+  if (chain["stops_at"] !== first?.["stage"]) {
+    problems.push("stops_at is not the first stage that does not hold");
+  }
+  return problems;
+}
+
+function chainAuthority(chain: JsonObject, stages: JsonObject[]): string[] {
+  const problems: string[] = [];
+  const known = new Map(objects(chain["authorities"]).map((a) => [String(a["authority_ref"]), a]));
+  const over = (ref: string): boolean =>
+    known.get(ref)?.["state"] === "revoked" || known.get(ref)?.["state"] === "expired";
+  for (const [ref, a] of known) {
+    if (over(ref) && !("ended_at" in a)) problems.push(`authority ${ref}: ended without saying when`);
+  }
+  for (const [listed, key] of [["authorities", "authority_ref"], ["effects", "effect_ref"]] as const) {
+    const names = objects(chain[listed]).map((o) => String(o[key]));
+    for (const n of new Set(names.filter((x, i) => names.indexOf(x) !== i))) {
+      problems.push(`${listed}: ${n} is listed twice`);
+    }
+  }
+  for (const ref of stages.flatMap((s) => objects(s["refs"]))) {
+    const under = text(ref["authority_ref"]);
+    if (under === undefined) continue;
+    if (!known.has(under)) problems.push(`record ${ref["ref"]}: unknown authority`);
+    else if (over(under) && !("withheld" in ref)) {
+      problems.push(`record ${ref["ref"]}: still visible under ended authority`);
+    }
+  }
+  let unsettled = false;
+  for (const effect of objects(chain["effects"])) {
+    const name = effect["effect_ref"];
+    const state = effect["state"];
+    const under = String(effect["authority_ref"]);
+    unsettled ||= state === "pending" || state === "unknown";
+    const authority = known.get(under);
+    if (!authority) {
+      problems.push(`effect ${name}: unknown authority`);
+      continue;
+    }
+    const at = text(effect["committed_at"]);
+    if (state === "committed" && at === undefined) {
+      problems.push(`effect ${name}: committed without saying when`);
+    }
+    if (!over(under)) continue;
+    if (state === "pending") problems.push(`effect ${name}: still pending under ended authority`);
+    const end = text(authority["ended_at"]);
+    if (state === "committed" && at !== undefined && end !== undefined && at >= end) {
+      problems.push(`effect ${name}: committed after its authority ended`);
+    }
+  }
+  if (unsettled && stages[2]!["state"] === "holds") {
+    problems.push("stage work: holds while an effect is not settled");
+  }
+  return problems;
+}
+
+function chainKept(stages: JsonObject[]): string[] {
+  const evidence = stages[3]!;
+  const kept = stages[4]!;
+  if (kept["state"] !== "holds") return [];
+  const refs = objects(kept["refs"]);
+  if (!refs.length) return ["stage kept: holds with nothing kept"];
+  const problems: string[] = [];
+  if (refs.some((r) => r["rests_on"] !== evidence["digest"])) {
+    problems.push("stage kept: rests on other evidence");
+  }
+  if (stages.slice(0, 4).some((s) => s["state"] !== "holds")) {
+    problems.push("stage kept: holds on a chain that does not");
   }
   return problems;
 }

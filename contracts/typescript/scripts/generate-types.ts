@@ -16,6 +16,7 @@ const PROFILES = [
   "execution_trace",
   "evidence_packet",
   "settlement_packet",
+  "semantic_trace",
 ] as const;
 
 const pascal = (s: string) =>

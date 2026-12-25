@@ -35,8 +35,18 @@ PROFILES = (
     "execution_trace",
     "evidence_packet",
     "settlement_packet",
+    "semantic_trace",
 )
 IDENTITY_NS = "domainforge.identity"
+CHAIN_NS = "godspeed.work_chain"
+# The order of the stages, and whose definitions each one is read by.
+STAGES = (
+    ("goal", "domainforge"),
+    ("rules", "sea-forge"),
+    ("work", "realitytrace"),
+    ("evidence", "cep"),
+    ("kept", "cognate"),
+)
 
 
 def _canonical_json(value: JsonValue) -> str:
@@ -74,6 +84,8 @@ def verify_semantics(envelope: JsonObject, profile: str) -> list[str]:
         errors.append(f"declared profile {declared!r} does not match {profile!r}")
     if profile == "semantic_snapshot":
         errors.extend(_verify_snapshot(envelope))
+    if profile == "semantic_trace":
+        errors.extend(_verify_work_chain(envelope))
     return errors
 
 
@@ -122,6 +134,138 @@ def _verify_snapshot(envelope: JsonObject) -> list[str]:
         errors.append(
             "integrity.semantic_hash differs from domain_model_identity.semantic_closure_hash"
         )
+    return errors
+
+
+def stage_digest(previous: str, stage: JsonObject) -> str:
+    """Covers a stage and, through `previous`, every stage before it."""
+    body: JsonObject = {k: v for k, v in stage.items() if k != "digest"}
+    return identity_digest({"previous": previous, "stage": body})
+
+
+def work_digest(work_ref: str) -> str:
+    """What the first stage is chained to."""
+    return identity_digest({"work_ref": work_ref})
+
+
+def _objects(value: JsonValue) -> list[JsonObject]:
+    return (
+        [o for o in (as_object(v) for v in value) if o is not None]
+        if isinstance(value, list)
+        else []
+    )
+
+
+def _verify_work_chain(envelope: JsonObject) -> list[str]:
+    ext = as_object(envelope.get("extensions"))
+    chain = as_object(ext.get(CHAIN_NS)) if ext else None
+    if chain is None:
+        return [f"missing extensions[{CHAIN_NS!r}]"]
+    stages = _objects(chain.get("stages"))
+    if tuple((s.get("stage"), s.get("meaning_owner")) for s in stages) != STAGES:
+        return ["the stages must be goal, rules, work, evidence, kept, each with its owner"]
+    return [
+        *_chain_digests(chain, stages),
+        *_chain_states(chain, stages),
+        *_chain_authority(chain, stages),
+        *_chain_kept(stages),
+    ]
+
+
+def _chain_digests(chain: JsonObject, stages: list[JsonObject]) -> list[str]:
+    errors: list[str] = []
+    above = work_digest(str(chain.get("work_ref")))
+    for stage in stages:
+        if stage.get("digest") != stage_digest(above, stage):
+            errors.append(f"stage {stage.get('stage')}: digest does not cover what it says")
+        above = str(stage.get("digest"))
+    return errors
+
+
+def _chain_states(chain: JsonObject, stages: list[JsonObject]) -> list[str]:
+    errors: list[str] = []
+    for stage in stages:
+        name = stage.get("stage")
+        if stage.get("state") != "holds":
+            continue
+        if stage.get("missing"):
+            errors.append(f"stage {name}: holds while something is missing")
+        if name != "kept" and not _objects(stage.get("refs")):
+            errors.append(f"stage {name}: holds without naming a record")
+        if any("withheld" in ref for ref in _objects(stage.get("refs"))):
+            errors.append(f"stage {name}: holds on a withheld record")
+    first = next(
+        (s for state in ("broken", "open") for s in stages if s.get("state") == state),
+        None,
+    )
+    if chain.get("state") != (first.get("state") if first else "holds"):
+        errors.append("the overall state is not that of the stages")
+    if chain.get("stops_at") != (first.get("stage") if first else None):
+        errors.append("stops_at is not the first stage that does not hold")
+    return errors
+
+
+def _chain_authority(chain: JsonObject, stages: list[JsonObject]) -> list[str]:
+    known = {str(a.get("authority_ref")): a for a in _objects(chain.get("authorities"))}
+    ended = {k for k, a in known.items() if a.get("state") in ("revoked", "expired")}
+    errors = [
+        f"authority {k}: ended without saying when"
+        for k in sorted(ended)
+        if "ended_at" not in known[k]
+    ]
+    for listed, key in (("authorities", "authority_ref"), ("effects", "effect_ref")):
+        names = [str(o.get(key)) for o in _objects(chain.get(listed))]
+        errors.extend(
+            f"{listed}: {n} is listed twice" for n in sorted(set(names)) if names.count(n) > 1
+        )
+    for ref in (r for stage in stages for r in _objects(stage.get("refs"))):
+        under = as_string(ref.get("authority_ref"))
+        if under is None:
+            continue
+        if under not in known:
+            errors.append(f"record {ref.get('ref')}: unknown authority")
+        elif under in ended and "withheld" not in ref:
+            errors.append(f"record {ref.get('ref')}: still visible under ended authority")
+    effects = _objects(chain.get("effects"))
+    for effect in effects:
+        under = str(effect.get("authority_ref"))
+        errors.extend(
+            f"effect {effect.get('effect_ref')}: {problem}"
+            for problem in _effect_problems(effect, known.get(under), ended=under in ended)
+        )
+    unsettled = any(e.get("state") in ("pending", "unknown") for e in effects)
+    if unsettled and stages[2].get("state") == "holds":
+        errors.append("stage work: holds while an effect is not settled")
+    return errors
+
+
+def _effect_problems(effect: JsonObject, authority: JsonObject | None, *, ended: bool) -> list[str]:
+    if authority is None:
+        return ["unknown authority"]
+    problems: list[str] = []
+    committed = effect.get("state") == "committed"
+    at, end = as_string(effect.get("committed_at")), as_string(authority.get("ended_at"))
+    if committed and at is None:
+        problems.append("committed without saying when")
+    if ended and effect.get("state") == "pending":
+        problems.append("still pending under ended authority")
+    if ended and committed and at is not None and end is not None and at >= end:
+        problems.append("committed after its authority ended")
+    return problems
+
+
+def _chain_kept(stages: list[JsonObject]) -> list[str]:
+    evidence, kept = stages[3], stages[4]
+    if kept.get("state") != "holds":
+        return []
+    refs = _objects(kept.get("refs"))
+    if not refs:
+        return ["stage kept: holds with nothing kept"]
+    errors: list[str] = []
+    if any(ref.get("rests_on") != evidence.get("digest") for ref in refs):
+        errors.append("stage kept: rests on other evidence")
+    if any(s.get("state") != "holds" for s in stages[:4]):
+        errors.append("stage kept: holds on a chain that does not")
     return errors
 
 

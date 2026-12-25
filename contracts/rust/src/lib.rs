@@ -9,6 +9,9 @@
 //! The `world_ref` grammar is defined by DomainForge. This crate never parses
 //! it; it compares strings and the digest suffix only.
 
+mod work_chain;
+pub use work_chain::{stage_digest, work_digest, STAGES};
+
 use jsonschema::{Registry, Resource, Validator};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -26,7 +29,7 @@ pub enum ContractError {
     Schema(String),
 }
 
-/// The six initial GodSpeed profiles.
+/// The GodSpeed profiles.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Profile {
     SemanticSnapshot,
@@ -36,10 +39,11 @@ pub enum Profile {
     ExecutionTrace,
     EvidencePacket,
     SettlementPacket,
+    SemanticTrace,
 }
 
 impl Profile {
-    pub const ALL: [Profile; 7] = [
+    pub const ALL: [Profile; 8] = [
         Profile::SemanticSnapshot,
         Profile::ContextBundle,
         Profile::AuthorityRequest,
@@ -47,6 +51,7 @@ impl Profile {
         Profile::ExecutionTrace,
         Profile::EvidencePacket,
         Profile::SettlementPacket,
+        Profile::SemanticTrace,
     ];
 
     /// The CEP-0008 `envelope_kind` this profile constrains.
@@ -59,6 +64,7 @@ impl Profile {
             Profile::ExecutionTrace => "execution_trace",
             Profile::EvidencePacket => "evidence_packet",
             Profile::SettlementPacket => "settlement_packet",
+            Profile::SemanticTrace => "semantic_trace",
         }
     }
 
@@ -92,6 +98,9 @@ impl Profile {
             }
             Profile::SettlementPacket => {
                 include_str!("../../../schemas/profiles/godspeed/settlement_packet.v1.schema.json")
+            }
+            Profile::SemanticTrace => {
+                include_str!("../../../schemas/profiles/godspeed/semantic_trace.v1.schema.json")
             }
         }
     }
@@ -228,6 +237,9 @@ impl Contract {
         }
         if profile == Profile::SemanticSnapshot {
             problems.extend(verify_snapshot(envelope));
+        }
+        if profile == Profile::SemanticTrace {
+            problems.extend(work_chain::verify(envelope));
         }
         into_result(problems)
     }

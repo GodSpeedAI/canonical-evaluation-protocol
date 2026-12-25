@@ -32,3 +32,9 @@
 ## DEC-0007 — Validator gains `allOf`
 - **Decision**: `schema_profile` and `schema_value` support `allOf` (errors from all branches are reported). Needed so profiles can layer over the base schema without copying it.
 - **Status**: Accepted.
+
+## DEC-0008 — The five-stage work chain is a CEP profile, and holds references only
+- **Decision**: The chain goal, rules, work, evidence, kept is the `godspeed.semantic_trace` profile (`extensions["godspeed.work_chain"]`, GODSPEED-PROFILES-v1 §3.3). Each stage names the system whose definitions it is read by, and each reference names where the record is kept. Ended authority voids effects that had not taken place and withholds records that were visible through it, also older ones.
+- **Rationale**: The chain was worked out inside one application. Five systems need the same one, and none of them may own the others' part. CEP-0008 §9.13 already names the envelope kind.
+- **Consequence**: No system stores the chain or acts on it in place of asking the authority.
+- **Status**: Accepted (owner request 2026-12-25).

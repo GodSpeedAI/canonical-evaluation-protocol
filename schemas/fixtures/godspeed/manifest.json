@@ -306,6 +306,180 @@
       "schema": "valid",
       "semantic": "error",
       "semantic_error_contains": "invalid"
+    },
+    {
+      "file": "valid/semantic_trace-holds.json",
+      "profile": "semantic_trace",
+      "schema": "valid",
+      "semantic": "ok"
+    },
+    {
+      "file": "valid/semantic_trace-open.json",
+      "profile": "semantic_trace",
+      "schema": "valid",
+      "semantic": "ok"
+    },
+    {
+      "file": "valid/semantic_trace-revoked.json",
+      "profile": "semantic_trace",
+      "schema": "valid",
+      "semantic": "ok"
+    },
+    {
+      "file": "invalid/semantic_trace-four-stages.json",
+      "profile": "semantic_trace",
+      "schema": "invalid",
+      "semantic": "ok"
+    },
+    {
+      "file": "invalid/semantic_trace-withheld-with-digest.json",
+      "profile": "semantic_trace",
+      "schema": "invalid",
+      "semantic": "ok"
+    },
+    {
+      "file": "invalid/semantic_trace-copies-a-record.json",
+      "profile": "semantic_trace",
+      "schema": "invalid",
+      "semantic": "ok"
+    },
+    {
+      "file": "invalid/semantic_trace-impossible-time.json",
+      "profile": "semantic_trace",
+      "schema": "invalid",
+      "semantic": "ok"
+    },
+    {
+      "file": "invalid/semantic_trace-time-without-milliseconds.json",
+      "profile": "semantic_trace",
+      "schema": "invalid",
+      "semantic": "ok"
+    },
+    {
+      "file": "invalid-semantic/semantic_trace-holds-naming-nothing.json",
+      "profile": "semantic_trace",
+      "schema": "valid",
+      "semantic": "error",
+      "semantic_error_contains": "without naming a record"
+    },
+    {
+      "file": "invalid-semantic/semantic_trace-authority-listed-twice.json",
+      "profile": "semantic_trace",
+      "schema": "valid",
+      "semantic": "error",
+      "semantic_error_contains": "listed twice"
+    },
+    {
+      "file": "invalid-semantic/semantic_trace-words-changed.json",
+      "profile": "semantic_trace",
+      "schema": "valid",
+      "semantic": "error",
+      "semantic_error_contains": "digest"
+    },
+    {
+      "file": "invalid-semantic/semantic_trace-wrong-owner.json",
+      "profile": "semantic_trace",
+      "schema": "valid",
+      "semantic": "error",
+      "semantic_error_contains": "each with its owner"
+    },
+    {
+      "file": "invalid-semantic/semantic_trace-wrong-order.json",
+      "profile": "semantic_trace",
+      "schema": "valid",
+      "semantic": "error",
+      "semantic_error_contains": "each with its owner"
+    },
+    {
+      "file": "invalid-semantic/semantic_trace-says-it-holds.json",
+      "profile": "semantic_trace",
+      "schema": "valid",
+      "semantic": "error",
+      "semantic_error_contains": "overall state"
+    },
+    {
+      "file": "invalid-semantic/semantic_trace-stops-elsewhere.json",
+      "profile": "semantic_trace",
+      "schema": "valid",
+      "semantic": "error",
+      "semantic_error_contains": "stops_at"
+    },
+    {
+      "file": "invalid-semantic/semantic_trace-holds-while-missing.json",
+      "profile": "semantic_trace",
+      "schema": "valid",
+      "semantic": "error",
+      "semantic_error_contains": "something is missing"
+    },
+    {
+      "file": "invalid-semantic/semantic_trace-holds-on-withheld.json",
+      "profile": "semantic_trace",
+      "schema": "valid",
+      "semantic": "error",
+      "semantic_error_contains": "withheld record"
+    },
+    {
+      "file": "invalid-semantic/semantic_trace-visible-after-revocation.json",
+      "profile": "semantic_trace",
+      "schema": "valid",
+      "semantic": "error",
+      "semantic_error_contains": "still visible"
+    },
+    {
+      "file": "invalid-semantic/semantic_trace-pending-after-revocation.json",
+      "profile": "semantic_trace",
+      "schema": "valid",
+      "semantic": "error",
+      "semantic_error_contains": "still pending"
+    },
+    {
+      "file": "invalid-semantic/semantic_trace-committed-after-revocation.json",
+      "profile": "semantic_trace",
+      "schema": "valid",
+      "semantic": "error",
+      "semantic_error_contains": "after its"
+    },
+    {
+      "file": "invalid-semantic/semantic_trace-revoked-without-a-time.json",
+      "profile": "semantic_trace",
+      "schema": "valid",
+      "semantic": "error",
+      "semantic_error_contains": "without saying when"
+    },
+    {
+      "file": "invalid-semantic/semantic_trace-unknown-authority.json",
+      "profile": "semantic_trace",
+      "schema": "valid",
+      "semantic": "error",
+      "semantic_error_contains": "unknown authority"
+    },
+    {
+      "file": "invalid-semantic/semantic_trace-holds-while-pending.json",
+      "profile": "semantic_trace",
+      "schema": "valid",
+      "semantic": "error",
+      "semantic_error_contains": "not settled"
+    },
+    {
+      "file": "invalid-semantic/semantic_trace-kept-on-other-evidence.json",
+      "profile": "semantic_trace",
+      "schema": "valid",
+      "semantic": "error",
+      "semantic_error_contains": "other evidence"
+    },
+    {
+      "file": "invalid-semantic/semantic_trace-kept-before-it-holds.json",
+      "profile": "semantic_trace",
+      "schema": "valid",
+      "semantic": "error",
+      "semantic_error_contains": "does not"
+    },
+    {
+      "file": "invalid-semantic/semantic_trace-kept-nothing.json",
+      "profile": "semantic_trace",
+      "schema": "valid",
+      "semantic": "error",
+      "semantic_error_contains": "nothing kept"
     }
   ],
   "chains": [
