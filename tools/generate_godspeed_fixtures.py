@@ -474,11 +474,28 @@ CHAIN_INVALID: list[tuple[str, dict, str | None]] = [
         None,
     ),
     (
+        "impossible-time",
+        chain_mutation(
+            work_chain,
+            lambda c: c["effects"][0].update(committed_at="2026-10-04T10:99:00.000Z"),
+        ),
+        None,
+    ),
+    (
         "time-without-milliseconds",
         chain_mutation(work_chain, lambda c: c.update(judged_at="2026-10-04T12:00:00Z")),
         None,
     ),
 ]
+
+
+def names_nothing(c: dict) -> None:
+    c["stages"][1]["refs"] = []
+
+
+def in_force_as_well(c: dict) -> None:
+    over = {**c["authorities"][0], "state": "revoked", "ended_at": "2026-10-04T11:00:00.000Z"}
+    c["authorities"].insert(0, over)
 
 
 def swap_owner(c: dict) -> None:
@@ -521,6 +538,8 @@ def kept_too_early(c: dict) -> None:
 
 
 CHAIN_INVALID_SEMANTIC: list[tuple[str, dict, str]] = [
+    ("holds-naming-nothing", chain_mutation(work_chain, names_nothing), "without naming a record"),
+    ("authority-listed-twice", chain_mutation(work_chain, in_force_as_well), "listed twice"),
     ("words-changed", after_sealing(lambda c: c["stages"][1].update(words="x")), "digest"),
     ("wrong-owner", chain_mutation(work_chain, swap_owner), "each with its owner"),
     ("wrong-order", chain_mutation(work_chain, swap_order), "each with its owner"),

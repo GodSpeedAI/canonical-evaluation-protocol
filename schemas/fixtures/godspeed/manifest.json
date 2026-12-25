@@ -344,10 +344,30 @@
       "semantic": "ok"
     },
     {
+      "file": "invalid/semantic_trace-impossible-time.json",
+      "profile": "semantic_trace",
+      "schema": "invalid",
+      "semantic": "ok"
+    },
+    {
       "file": "invalid/semantic_trace-time-without-milliseconds.json",
       "profile": "semantic_trace",
       "schema": "invalid",
       "semantic": "ok"
+    },
+    {
+      "file": "invalid-semantic/semantic_trace-holds-naming-nothing.json",
+      "profile": "semantic_trace",
+      "schema": "valid",
+      "semantic": "error",
+      "semantic_error_contains": "without naming a record"
+    },
+    {
+      "file": "invalid-semantic/semantic_trace-authority-listed-twice.json",
+      "profile": "semantic_trace",
+      "schema": "valid",
+      "semantic": "error",
+      "semantic_error_contains": "listed twice"
     },
     {
       "file": "invalid-semantic/semantic_trace-words-changed.json",

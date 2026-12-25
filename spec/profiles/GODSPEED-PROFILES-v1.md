@@ -77,11 +77,11 @@ A `semantic_trace` follows one piece of work from what was wanted to what was ke
 
 **Authority, in two places.** `authority_ref` on an effect names what the effect happens under. On a reference it names what the record can be seen through, and is given only when that is less than the reader's own access. A reader who may open a record themselves needs no other authority for it.
 
-**States.** `holds`: the records show it. `broken`: the records speak against it. `open`: the records do not say yet. The chain's own `state` is that of its first `broken` stage, else of its first `open` one, else `holds`; `stops_at` names that stage and is absent when all hold. A stage that holds misses nothing. `kept` holds only when every earlier stage does and each kept record `rests_on` the digest of the evidence stage as it is now.
+**States.** `holds`: the records show it. `broken`: the records speak against it. `open`: the records do not say yet. The chain's own `state` is that of its first `broken` stage, else of its first `open` one, else `holds`; `stops_at` names that stage and is absent when all hold. A stage that holds misses nothing and names at least one record. `kept` holds only when every earlier stage does and each kept record `rests_on` the digest of the evidence stage as it is now.
 
 **Digests.** Hashes are SHA-256 over canonical JSON (sorted keys, no whitespace, UTF-8). The first stage is chained to `{"work_ref": …}`, and each `digest` covers `{"previous": <digest before it>, "stage": <the stage without its digest>}`. A change shows in its own stage and in every later one. A digest shows that a chain was altered. It does not show who made it: that needs a signature.
 
-**Authority that ended.** `authorities` lists what the work was under, and `effects` what was, or still is, to happen because of it. When an authority is `revoked` or `expired`:
+**Authority that ended.** `authorities` lists what the work was under, and `effects` what was, or still is, to happen because of it. Each is listed once, so no later entry can hide that one has ended. Times are UTC with milliseconds, so they compare as text. When an authority is `revoked` or `expired`:
 
 1. An effect that took place before it ended stays `committed`. History is not rewritten.
 2. An effect that had not taken place is `void`, whenever it was started. None is left `pending`, and none is `committed` at or after `ended_at`.

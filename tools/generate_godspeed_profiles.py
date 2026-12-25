@@ -287,7 +287,11 @@ def semantic_snapshot_profile() -> dict:
 
 
 # Millisecond UTC only: such times sort as text, so all validators compare them alike.
-INSTANT = r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z$"
+DATE = (
+    r"(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])"
+    r"|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|[12][0-9]))"
+)
+INSTANT = rf"^[0-9]{{4}}-{DATE}T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{{3}}Z$"
 CHAIN_NS = "godspeed.work_chain"
 STAGES = ["goal", "rules", "work", "evidence", "kept"]
 STAGE_MEANING_OWNERS = ["domainforge", "sea-forge", "realitytrace", "cep", "cognate"]

@@ -5,7 +5,7 @@
 
 use crate::identity_digest;
 use serde_json::{json, Value};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 const POINTER: &str = "/extensions/godspeed.work_chain";
 
@@ -91,6 +91,9 @@ fn states(chain: &Value, stages: &[Value]) -> Vec<String> {
         if !list(stage, "missing").is_empty() {
             problems.push(format!("stage {which}: holds while something is missing"));
         }
+        if which != "kept" && list(stage, "refs").is_empty() {
+            problems.push(format!("stage {which}: holds without naming a record"));
+        }
         if list(stage, "refs")
             .iter()
             .any(|r| r.get("withheld").is_some())
@@ -119,6 +122,14 @@ fn authority(chain: &Value, stages: &[Value]) -> Vec<String> {
     for (which, a) in &known {
         if over(a) && a.get("ended_at").is_none() {
             problems.push(format!("authority {which}: ended without saying when"));
+        }
+    }
+    for (listed, key) in [("authorities", "authority_ref"), ("effects", "effect_ref")] {
+        let mut seen = BTreeSet::new();
+        for which in list(chain, listed).iter().map(|o| name(o, key)) {
+            if !seen.insert(which) {
+                problems.push(format!("{listed}: {which} is listed twice"));
+            }
         }
     }
     for record in stages.iter().flat_map(|s| list(s, "refs")) {

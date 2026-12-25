@@ -265,6 +265,9 @@ function chainStates(chain: JsonObject, stages: JsonObject[]): string[] {
     if (Array.isArray(missing) && missing.length) {
       problems.push(`stage ${stage["stage"]}: holds while something is missing`);
     }
+    if (stage["stage"] !== "kept" && !objects(stage["refs"]).length) {
+      problems.push(`stage ${stage["stage"]}: holds without naming a record`);
+    }
     if (objects(stage["refs"]).some((r) => "withheld" in r)) {
       problems.push(`stage ${stage["stage"]}: holds on a withheld record`);
     }
@@ -287,6 +290,12 @@ function chainAuthority(chain: JsonObject, stages: JsonObject[]): string[] {
     known.get(ref)?.["state"] === "revoked" || known.get(ref)?.["state"] === "expired";
   for (const [ref, a] of known) {
     if (over(ref) && !("ended_at" in a)) problems.push(`authority ${ref}: ended without saying when`);
+  }
+  for (const [listed, key] of [["authorities", "authority_ref"], ["effects", "effect_ref"]] as const) {
+    const names = objects(chain[listed]).map((o) => String(o[key]));
+    for (const n of new Set(names.filter((x, i) => names.indexOf(x) !== i))) {
+      problems.push(`${listed}: ${n} is listed twice`);
+    }
   }
   for (const ref of stages.flatMap((s) => objects(s["refs"]))) {
     const under = text(ref["authority_ref"]);

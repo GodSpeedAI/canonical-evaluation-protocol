@@ -190,6 +190,8 @@ def _chain_states(chain: JsonObject, stages: list[JsonObject]) -> list[str]:
             continue
         if stage.get("missing"):
             errors.append(f"stage {name}: holds while something is missing")
+        if name != "kept" and not _objects(stage.get("refs")):
+            errors.append(f"stage {name}: holds without naming a record")
         if any("withheld" in ref for ref in _objects(stage.get("refs"))):
             errors.append(f"stage {name}: holds on a withheld record")
     first = next(
@@ -211,6 +213,11 @@ def _chain_authority(chain: JsonObject, stages: list[JsonObject]) -> list[str]:
         for k in sorted(ended)
         if "ended_at" not in known[k]
     ]
+    for listed, key in (("authorities", "authority_ref"), ("effects", "effect_ref")):
+        names = [str(o.get(key)) for o in _objects(chain.get(listed))]
+        errors.extend(
+            f"{listed}: {n} is listed twice" for n in sorted(set(names)) if names.count(n) > 1
+        )
     for ref in (r for stage in stages for r in _objects(stage.get("refs"))):
         under = as_string(ref.get("authority_ref"))
         if under is None:
